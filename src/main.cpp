@@ -52,6 +52,17 @@ inline void S3D_DrawLine(Image* image, int x0, int y0, int x1, int y1, Color col
 	}
 }
 
+inline void S3D_ClearColor(Image* image, Color color)
+{
+	for (int y = 0; y < image->height; y++)
+	{
+		for (int x = 0; x < image->width; x++)
+		{
+			S3D_SetPixel(image, x, y, color);
+		}
+	}
+}
+
 inline Vector2 NDCToScreen(Vector2 ndc, Rectangle viewport)
 {
 	Vector2 screen;
@@ -80,6 +91,7 @@ void QuitApp(App* app);
 
 void Example1(App* app);
 void Example2(App* app);
+void Example3(App* app);
 
 int main()
 {
@@ -89,13 +101,13 @@ int main()
 	while (!WindowShouldClose())
 	{
 		Example1(&app);
+		ImageFlipVertical(&app.screen_image);
 		UpdateTexture(app.screen_texture, app.screen_image.data);
 
 		BeginDrawing();
 		ClearBackground(BLACK);
 		DrawTexture(app.screen_texture, 0, 0, WHITE);
 		EndDrawing();
-		rlVertex3f(1.0f, 2.0f, 3.0f);
 	}
 
 	QuitApp(&app);
@@ -105,6 +117,8 @@ int main()
 // Example 1: screen-space gradient
 void Example1(App* app)
 {
+	// Get students to note the difference between RG-gradient in Shadertoy vs S3D
+	// (Windows screen-space vs OpenGL screen-space, ask them how to fix it [answer: flip image vertically])!
 	Image& image = app->screen_image;
 	for (int y = 0; y < image.height; y++)
 	{
@@ -136,22 +150,22 @@ void Example2(App* app)
 	}
 }
 
-// Example 3: screen-space lines
-// Example 4: custom ortho projection lines???
+// Example 3: Line in orthographic projection
 void Example3(App* app)
 {
-	Image& image = app->screen_image;
-	for (int y = 0; y < image.height; y++)
-	{
-		for (int x = 0; x < image.width; x++)
-		{
-			Vector2 ndc = ScreenToNDC({ (float)x, (float)y }, app->viewport);
-			float d = Vector2Length(ndc);
-			Color color = ColorFromNormalized({ d, d, d, 1.0f });
+	static Vector3 a = Vector3Zeros;
+	static Vector3 b = { 100.0f, 100.0f, 0.0f };
 
-			S3D_SetPixel(&image, x, y, color);
-		}
-	}
+	Matrix proj = MatrixOrtho(-500.0f, 500.0f, -500.0f, 500.0f, -1.0f, 1.0f);
+	Vector3 a_clip = a * proj;
+	Vector3 b_clip = b * proj;
+	
+	Vector2 a_screen = NDCToScreen({ a_clip.x, a_clip.y }, app->viewport);
+	Vector2 b_screen = NDCToScreen({ b_clip.x, b_clip.y }, app->viewport);
+
+	Image* image = &app->screen_image;
+	S3D_ClearColor(image, BLACK);
+	S3D_DrawLine(image, a_screen.x, a_screen.y, b_screen.x, b_screen.y, ORANGE);
 }
 
 void InitApp(App* app)
@@ -163,7 +177,7 @@ void InitApp(App* app)
 	app->viewport.width = GetScreenWidth();
 	app->viewport.height = GetScreenHeight();
 
-	app->screen_image = GenImageColor(GetScreenWidth(), GetScreenHeight(), RED);
+	app->screen_image = GenImageColor(GetScreenWidth(), GetScreenHeight(), BLACK);
 	app->screen_texture = LoadTextureFromImage(app->screen_image);
 }
 
@@ -173,3 +187,7 @@ void QuitApp(App* app)
 	UnloadImage(app->screen_image);
 	CloseWindow();
 }
+
+// OpenGL defines screen-space bottom-left as [0, 0], whereas Windows defines [0, 0] as top-left
+// Flipping the image vertically before presentation is the most correct way to handle this.
+// No need to invert Y in ndc-conversions this way. Just work in cartesian coordinates, then convert to Windows!

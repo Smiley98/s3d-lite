@@ -16,7 +16,9 @@ inline void S3D_SetPixel(Image* image, int x, int y, Color color)
 
 inline void S3D_SetPixelSafe(Image* image, int x, int y, Color color)
 {
-	if (x < 0 || x >= image->width || y < 0 || y >= image->height) return;
+	if (x < 0 || x >= image->width || y < 0 || y >= image->height)
+		return;
+
 	((Color*)image->data)[y * image->width + x] = color;
 }
 
@@ -63,7 +65,7 @@ inline void S3D_ClearColor(Image* image, Color color)
 	}
 }
 
-inline Vector2 NDCToScreen(Vector2 ndc, Rectangle viewport)
+inline Vector2 S3D_NDCToScreen(Vector2 ndc, Rectangle viewport)
 {
 	Vector2 screen;
 	screen.x = (ndc.x + 1.0f) * (viewport.width  / 2.0f) + viewport.x;
@@ -71,12 +73,25 @@ inline Vector2 NDCToScreen(Vector2 ndc, Rectangle viewport)
 	return screen;
 }
 
-inline Vector2 ScreenToNDC(Vector2 screen, Rectangle viewport)
+inline Vector2 S3D_ScreenToNDC(Vector2 screen, Rectangle viewport)
 {
 	Vector2 ndc;
 	ndc.x = (screen.x - viewport.x) / (viewport.width  / 2.0f) - 1.0f;
 	ndc.y = (screen.y - viewport.y) / (viewport.height / 2.0f) - 1.0f;
 	return ndc;
+}
+
+inline Vector2 S3D_ClampToViewport(Vector2 screen, Rectangle viewport)
+{
+	screen = Vector2Clamp(screen, { viewport.x, viewport.y }, { viewport.width, viewport.height });
+	return screen;
+}
+
+inline Vector2 S3D_GetMousePosition(Rectangle viewport)
+{
+	Vector2 mouse = S3D_ClampToViewport(GetMousePosition(), viewport);
+	mouse.y = viewport.height - mouse.y;
+	return mouse;
 }
 
 struct App
@@ -100,13 +115,16 @@ int main()
 
 	while (!WindowShouldClose())
 	{
-		Example1(&app);
+		Example3(&app);
 		ImageFlipVertical(&app.screen_image);
 		UpdateTexture(app.screen_texture, app.screen_image.data);
+		// The OS is responsible for flipping the texture produced by OpenGL (done by the OS' display driver within SwapBuffers)
 
 		BeginDrawing();
 		ClearBackground(BLACK);
 		DrawTexture(app.screen_texture, 0, 0, WHITE);
+		//Vector2 mouse = GetMousePosition();
+		//DrawText(TextFormat("%f %f", mouse.x, mouse.y), 10, 10, 20, RED);
 		EndDrawing();
 	}
 
@@ -141,7 +159,7 @@ void Example2(App* app)
 	{
 		for (int x = 0; x < image.width; x++)
 		{
-			Vector2 ndc = ScreenToNDC({ (float)x, (float)y }, app->viewport);
+			Vector2 ndc = S3D_ScreenToNDC({ (float)x, (float)y }, app->viewport);
 			float d = Vector2Length(ndc);
 			Color color = ColorFromNormalized({ d, d, d, 1.0f });
 
@@ -150,18 +168,29 @@ void Example2(App* app)
 	}
 }
 
-// Example 3: Line in orthographic projection
+// Example 3: Line in screen-space
 void Example3(App* app)
 {
-	static Vector3 a = Vector3Zeros;
-	static Vector3 b = { 100.0f, 100.0f, 0.0f };
+	Vector2 a = { GetScreenWidth() * 0.5f, GetScreenHeight() * 0.5f };
+	Vector2 b = S3D_GetMousePosition(app->viewport);
+	
+	Image* image = &app->screen_image;
+	S3D_ClearColor(image, BLACK);
+	S3D_DrawLine(image, a.x, a.y, b.x, b.y, ORANGE, true);
+}
+
+// Example 4: Line in orthographic projection
+void Example4(App* app)
+{
+	Vector3 a = Vector3Zeros;
+	Vector3 b = { 100.0f, 100.0f, 0.0f };
 
 	Matrix proj = MatrixOrtho(-500.0f, 500.0f, -500.0f, 500.0f, -1.0f, 1.0f);
 	Vector3 a_clip = a * proj;
 	Vector3 b_clip = b * proj;
 	
-	Vector2 a_screen = NDCToScreen({ a_clip.x, a_clip.y }, app->viewport);
-	Vector2 b_screen = NDCToScreen({ b_clip.x, b_clip.y }, app->viewport);
+	Vector2 a_screen = S3D_NDCToScreen({ a_clip.x, a_clip.y }, app->viewport);
+	Vector2 b_screen = S3D_NDCToScreen({ b_clip.x, b_clip.y }, app->viewport);
 
 	Image* image = &app->screen_image;
 	S3D_ClearColor(image, BLACK);
@@ -174,8 +203,8 @@ void InitApp(App* app)
 
 	app->viewport.x = 0.0f;
 	app->viewport.y = 0.0f;
-	app->viewport.width = GetScreenWidth();
-	app->viewport.height = GetScreenHeight();
+	app->viewport.width = GetScreenWidth() - 1.0f;   // 768 stores values 0..767
+	app->viewport.height = GetScreenHeight() - 1.0f; // 768 stores values 0..767
 
 	app->screen_image = GenImageColor(GetScreenWidth(), GetScreenHeight(), BLACK);
 	app->screen_texture = LoadTextureFromImage(app->screen_image);

@@ -107,6 +107,8 @@ void QuitApp(App* app);
 void Example1(App* app);
 void Example2(App* app);
 void Example3(App* app);
+void Example4(App* app);
+void Example5(App* app);
 
 int main()
 {
@@ -115,16 +117,22 @@ int main()
 
 	while (!WindowShouldClose())
 	{
-		Example3(&app);
+		Example5(&app);
 		ImageFlipVertical(&app.screen_image);
-		UpdateTexture(app.screen_texture, app.screen_image.data);
-		// The OS is responsible for flipping the texture produced by OpenGL (done by the OS' display driver within SwapBuffers)
 
 		BeginDrawing();
-		ClearBackground(BLACK);
-		DrawTexture(app.screen_texture, 0, 0, WHITE);
-		//Vector2 mouse = GetMousePosition();
-		//DrawText(TextFormat("%f %f", mouse.x, mouse.y), 10, 10, 20, RED);
+			UpdateTexture(app.screen_texture, app.screen_image.data);
+			DrawTexture(app.screen_texture, 0, 0, WHITE);
+
+			// This is actually really cool xD
+			Vector2 mouse_screen = GetMousePosition();
+			Vector2 mouse_ndc = S3D_ScreenToNDC(S3D_GetMousePosition(app.viewport), app.viewport);
+			Matrix proj = MatrixOrtho(-500.0f, 500.0f, -500.0f, 500.0f, -1.0f, 1.0f);
+			Vector2 mouse_clip = mouse_ndc * MatrixInvert(proj);
+
+			DrawText(TextFormat("Screen space: %f %f", mouse_screen.x, mouse_screen.y), 10, 10, 20, RED);
+			DrawText(TextFormat("Clip space: %f %f", mouse_ndc.x, mouse_ndc.y), 10, 40, 20, ORANGE);
+			DrawText(TextFormat("Custom space: %f %f", mouse_clip.x, mouse_clip.y), 10, 80, 20, GOLD);
 		EndDrawing();
 	}
 
@@ -195,6 +203,17 @@ void Example4(App* app)
 	Image* image = &app->screen_image;
 	S3D_ClearColor(image, BLACK);
 	S3D_DrawLine(image, a_screen.x, a_screen.y, b_screen.x, b_screen.y, ORANGE);
+}
+
+// Example 5: Mouse in NDC
+void Example5(App* app)
+{
+	Vector2 mouse_screen = S3D_GetMousePosition(app->viewport);
+	Vector2 mouse_ndc = S3D_ScreenToNDC(mouse_screen, app->viewport);
+
+	Image* image = &app->screen_image;
+	S3D_ClearColor(image, BLACK);
+	S3D_DrawLine(image, 384, 384, mouse_screen.x, mouse_screen.y, ORANGE);
 }
 
 void InitApp(App* app)

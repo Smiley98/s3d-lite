@@ -14,7 +14,7 @@ public:
 	virtual void Draw(Renderer& renderer) {}
 };
 
-// Demo 1: screen-space gradient
+// Screen-space gradient
 class Demo1 : public Demo
 {
 public:
@@ -102,10 +102,21 @@ public:
 	void Update(Renderer& renderer) final
 	{
 		Vector2 mouse_screen = S3D_GetMousePosition(renderer.viewport);
-		Vector2 mouse_ndc = S3D_ScreenToNDC(mouse_screen, renderer.viewport);
 
 		Image* image = &renderer.framebuffer;
 		S3D_ClearColor(image, BLACK);
 		S3D_DrawLine(image, 384, 384, mouse_screen.x, mouse_screen.y, ORANGE);
+	}
+
+	void Draw(Renderer& renderer) final
+	{
+		Vector2 mouse_screen = GetMousePosition();
+		Vector2 mouse_ndc = S3D_ScreenToNDC(S3D_GetMousePosition(renderer.viewport), renderer.viewport);
+		Matrix proj = MatrixOrtho(-500.0f, 500.0f, -500.0f, 500.0f, -1.0f, 1.0f);
+		Vector2 mouse_clip = mouse_ndc * MatrixInvert(proj);
+		
+		DrawText(TextFormat("Screen space: %f %f", mouse_screen.x, mouse_screen.y), 10, 10, 20, RED);
+		DrawText(TextFormat("Clip space: %f %f", mouse_ndc.x, mouse_ndc.y), 10, 40, 20, ORANGE);
+		DrawText(TextFormat("Custom space: %f %f", mouse_clip.x, mouse_clip.y), 10, 80, 20, GOLD);
 	}
 };

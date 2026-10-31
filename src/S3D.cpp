@@ -1,6 +1,8 @@
 #include <raylib.h>
-#include <raymath.h>
 #include <rlgl.h>
+#include <raymath.h>
+#include <raygui.h>
+
 #include <vector>
 #include <cassert>
 

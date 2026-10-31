@@ -2,43 +2,40 @@
 
 enum DemoType
 {
-	DEMO_GRADIENT,
-	DEMO_CIRCLE,
-	DEMO_SCREEN_SPACE,
-	DEMO_ORTHO_PROJ,
-	DEMO_SCREEN_NDC_ORTHO,
+	DEMO_01_GRADIENT,
+	DEMO_02_CIRCLE,
+	DEMO_03_SCREEN_SPACE,
+	DEMO_04_ORTHO_PROJ,
+	DEMO_05_SCREEN_NDC_ORTHO,
 	DEMO_TYPE_COUNT
 };
 
 struct App
 {
-	Renderer renderer;
-	Texture framebuffer;
-
 	Demo* demos[DEMO_TYPE_COUNT];
 	int demo_index;
+
+	Renderer renderer;
+	Texture framebuffer;
 };
 
-void InitApp(App* app);
-void QuitApp(App* app);
+void AppInit(App* app);
+void AppQuit(App* app);
 
-//void Example1(Renderer* renderer);
-//void Example2(Renderer* renderer);
-//void Example3(Renderer* renderer);
-//void Example4(Renderer* renderer);
-//void Example5(Renderer* renderer);
+void AppDrawDemosList(App* app);
+
+const char* GetDemoName(int demo_index);
+const char* GetDemoNames();
 
 int main()
 {
 	App app{};
-	InitApp(&app);
-
+	AppInit(&app);
 
 	while (!WindowShouldClose())
 	{
 		Demo* demo = app.demos[app.demo_index];
 
-		//Example5(&renderer);
 		demo->Update(app.renderer);
 		ImageFlipVertical(&app.renderer.framebuffer);
 
@@ -56,71 +53,16 @@ int main()
 			//DrawText(TextFormat("Clip space: %f %f", mouse_ndc.x, mouse_ndc.y), 10, 40, 20, ORANGE);
 			//DrawText(TextFormat("Custom space: %f %f", mouse_clip.x, mouse_clip.y), 10, 80, 20, GOLD);
 			//DrawFPS(700, 10);
+
+			AppDrawDemosList(&app);
 		EndDrawing();
 	}
 
-	QuitApp(&app);
+	AppQuit(&app);
 	return 0;
 }
 
-// Demo 2: NDC circle
-void Example2(Renderer* renderer)
-{
-	Image& image = renderer->framebuffer;
-	for (int y = 0; y < image.height; y++)
-	{
-		for (int x = 0; x < image.width; x++)
-		{
-			Vector2 ndc = S3D_ScreenToNDC({ (float)x, (float)y }, renderer->viewport);
-			float d = Vector2Length(ndc);
-			Color color = ColorFromNormalized({ d, d, d, 1.0f });
-
-			S3D_SetPixel(&image, x, y, color);
-		}
-	}
-}
-
-// Demo 3: Line in screen-space
-void Example3(Renderer* renderer)
-{
-	Vector2 a = { GetScreenWidth() * 0.5f, GetScreenHeight() * 0.5f };
-	Vector2 b = S3D_GetMousePosition(renderer->viewport);
-	
-	Image* image = &renderer->framebuffer;
-	S3D_ClearColor(image, BLACK);
-	S3D_DrawLine(image, a.x, a.y, b.x, b.y, ORANGE, true);
-}
-
-// Demo 4: Line in orthographic projection
-void Example4(Renderer* renderer)
-{
-	Vector3 a = Vector3Zeros;
-	Vector3 b = { 100.0f, 100.0f, 0.0f };
-
-	Matrix proj = MatrixOrtho(-500.0f, 500.0f, -500.0f, 500.0f, -1.0f, 1.0f);
-	Vector3 a_clip = a * proj;
-	Vector3 b_clip = b * proj;
-	
-	Vector2 a_screen = S3D_NDCToScreen({ a_clip.x, a_clip.y }, renderer->viewport);
-	Vector2 b_screen = S3D_NDCToScreen({ b_clip.x, b_clip.y }, renderer->viewport);
-
-	Image* image = &renderer->framebuffer;
-	S3D_ClearColor(image, BLACK);
-	S3D_DrawLine(image, a_screen.x, a_screen.y, b_screen.x, b_screen.y, ORANGE);
-}
-
-// Demo 5: Mouse in NDC
-void Example5(Renderer* renderer)
-{
-	Vector2 mouse_screen = S3D_GetMousePosition(renderer->viewport);
-	Vector2 mouse_ndc = S3D_ScreenToNDC(mouse_screen, renderer->viewport);
-
-	Image* image = &renderer->framebuffer;
-	S3D_ClearColor(image, BLACK);
-	S3D_DrawLine(image, 384, 384, mouse_screen.x, mouse_screen.y, ORANGE);
-}
-
-void InitApp(App* app)
+void AppInit(App* app)
 {
 	InitWindow(768, 768, "s3d-lite");
 
@@ -137,14 +79,81 @@ void InitApp(App* app)
 
 	{
 		Demo** demos = app->demos;
+		demos[DEMO_01_GRADIENT] = new Demo1;
+		demos[DEMO_02_CIRCLE] = new Demo2;
+		demos[DEMO_03_SCREEN_SPACE] = new Demo3;
+		demos[DEMO_04_ORTHO_PROJ] = new Demo4;
+		demos[DEMO_05_SCREEN_NDC_ORTHO] = new Demo5;
 	}
+
+	app->demo_index = DEMO_TYPE_COUNT - 1;
+	app->demos[app->demo_index]->Load(app->renderer);
+	SetWindowTitle(GetDemoName(app->demo_index));
 }
 
-void QuitApp(App* app)
+void AppQuit(App* app)
 {
+	app->demos[app->demo_index]->Unload(app->renderer);
+	for (int i = 0; i < DEMO_TYPE_COUNT; i++)
+	{
+		delete app->demos[i];
+	}
+
 	UnloadTexture(app->framebuffer);
 	UnloadImage(app->renderer.framebuffer);
 	CloseWindow();
+}
+
+void AppDrawDemosList(App* app)
+{
+	static bool demo_select = false;
+	if (IsKeyPressed(KEY_GRAVE)) demo_select = !demo_select;
+
+	if (demo_select)
+	{
+		static int scroll = 0;
+		int demo_index = app->demo_index;
+
+		Rectangle rec;
+		rec.width = 160.0f;
+		rec.height = 100.0f;
+		rec.x = 10.0f;
+		rec.y = GetScreenHeight() - rec.height;
+		GuiListView(rec, GetDemoNames(), &scroll, &demo_index);
+
+		if (demo_index != -1 && demo_index != app->demo_index)
+		{
+			SetWindowTitle(GetDemoName(demo_index));
+
+			app->demos[demo_index]->Unload(app->renderer);
+			app->demo_index = demo_index;
+			app->demos[demo_index]->Load(app->renderer);
+
+			demo_select = false;
+		}
+	}
+}
+
+const char* GetDemoName(int demo_index)
+{
+	static int count = 0;
+	static char** demo_names_split = TextSplit(GetDemoNames(), ';', &count);
+	assert(count == DEMO_TYPE_COUNT);
+
+	char* demo_name = demo_names_split[demo_index];
+	return demo_name;
+}
+
+const char* GetDemoNames()
+{
+	static const char* demo_names =
+		"01: Screen-Space Gradient;"
+		"02: NDC Circle;"
+		"03: Screen-Space Line;"
+		"04: Orthographic Projection;"
+		"05: Screen vs NDC vs Projection";
+	
+	return demo_names;
 }
 
 // OpenGL defines screen-space bottom-left as [0, 0], whereas Windows defines [0, 0] as top-left

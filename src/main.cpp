@@ -10,8 +10,17 @@ enum DemoType
 	DEMO_TYPE_COUNT
 };
 
-void InitApp(Renderer* renderer);
-void QuitApp(Renderer* renderer);
+struct App
+{
+	Renderer renderer;
+	Texture framebuffer;
+
+	Demo* demos[DEMO_TYPE_COUNT];
+	int demo_index;
+};
+
+void InitApp(App* app);
+void QuitApp(App* app);
 
 //void Example1(Renderer* renderer);
 //void Example2(Renderer* renderer);
@@ -21,19 +30,21 @@ void QuitApp(Renderer* renderer);
 
 int main()
 {
-	Renderer renderer{};
-	InitApp(&renderer);
+	App app{};
+	InitApp(&app);
 
-	Demo* demo = new Demo1;
+
 	while (!WindowShouldClose())
 	{
+		Demo* demo = app.demos[app.demo_index];
+
 		//Example5(&renderer);
-		demo->Update(renderer);
-		ImageFlipVertical(&renderer.screen_image);
+		demo->Update(app.renderer);
+		ImageFlipVertical(&app.renderer.framebuffer);
 
 		BeginDrawing();
-			UpdateTexture(renderer.screen_texture, renderer.screen_image.data);
-			DrawTexture(renderer.screen_texture, 0, 0, WHITE);
+			UpdateTexture(app.framebuffer, app.renderer.framebuffer.data);
+			DrawTexture(app.framebuffer, 0, 0, WHITE);
 
 			// This is actually really cool xD
 			//Vector2 mouse_screen = GetMousePosition();
@@ -48,14 +59,14 @@ int main()
 		EndDrawing();
 	}
 
-	QuitApp(&renderer);
+	QuitApp(&app);
 	return 0;
 }
 
 // Demo 2: NDC circle
 void Example2(Renderer* renderer)
 {
-	Image& image = renderer->screen_image;
+	Image& image = renderer->framebuffer;
 	for (int y = 0; y < image.height; y++)
 	{
 		for (int x = 0; x < image.width; x++)
@@ -75,7 +86,7 @@ void Example3(Renderer* renderer)
 	Vector2 a = { GetScreenWidth() * 0.5f, GetScreenHeight() * 0.5f };
 	Vector2 b = S3D_GetMousePosition(renderer->viewport);
 	
-	Image* image = &renderer->screen_image;
+	Image* image = &renderer->framebuffer;
 	S3D_ClearColor(image, BLACK);
 	S3D_DrawLine(image, a.x, a.y, b.x, b.y, ORANGE, true);
 }
@@ -93,7 +104,7 @@ void Example4(Renderer* renderer)
 	Vector2 a_screen = S3D_NDCToScreen({ a_clip.x, a_clip.y }, renderer->viewport);
 	Vector2 b_screen = S3D_NDCToScreen({ b_clip.x, b_clip.y }, renderer->viewport);
 
-	Image* image = &renderer->screen_image;
+	Image* image = &renderer->framebuffer;
 	S3D_ClearColor(image, BLACK);
 	S3D_DrawLine(image, a_screen.x, a_screen.y, b_screen.x, b_screen.y, ORANGE);
 }
@@ -104,28 +115,35 @@ void Example5(Renderer* renderer)
 	Vector2 mouse_screen = S3D_GetMousePosition(renderer->viewport);
 	Vector2 mouse_ndc = S3D_ScreenToNDC(mouse_screen, renderer->viewport);
 
-	Image* image = &renderer->screen_image;
+	Image* image = &renderer->framebuffer;
 	S3D_ClearColor(image, BLACK);
 	S3D_DrawLine(image, 384, 384, mouse_screen.x, mouse_screen.y, ORANGE);
 }
 
-void InitApp(Renderer* renderer)
+void InitApp(App* app)
 {
 	InitWindow(768, 768, "s3d-lite");
 
-	renderer->viewport.x = 0.0f;
-	renderer->viewport.y = 0.0f;
-	renderer->viewport.width = GetScreenWidth() - 1.0f;   // 768 stores values 0..767
-	renderer->viewport.height = GetScreenHeight() - 1.0f; // 768 stores values 0..767
+	{
+		Renderer& renderer = app->renderer;
+		renderer.viewport.x = 0.0f;
+		renderer.viewport.y = 0.0f;
+		renderer.viewport.width = GetScreenWidth() - 1.0f;   // 768 stores values 0..767
+		renderer.viewport.height = GetScreenHeight() - 1.0f; // 768 stores values 0..767
 
-	renderer->screen_image = GenImageColor(GetScreenWidth(), GetScreenHeight(), BLACK);
-	renderer->screen_texture = LoadTextureFromImage(renderer->screen_image);
+		renderer.framebuffer = GenImageColor(GetScreenWidth(), GetScreenHeight(), BLACK);
+		app->framebuffer = LoadTextureFromImage(renderer.framebuffer);
+	}
+
+	{
+		Demo** demos = app->demos;
+	}
 }
 
-void QuitApp(Renderer* renderer)
+void QuitApp(App* app)
 {
-	UnloadTexture(renderer->screen_texture);
-	UnloadImage(renderer->screen_image);
+	UnloadTexture(app->framebuffer);
+	UnloadImage(app->renderer.framebuffer);
 	CloseWindow();
 }
 

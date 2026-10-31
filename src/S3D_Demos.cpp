@@ -1,8 +1,7 @@
 struct Renderer
 {
 	Rectangle viewport;
-	Image screen_image;
-	Texture screen_texture;
+	Image framebuffer;
 };
 
 class Demo
@@ -23,7 +22,7 @@ public:
 	{
 		// Get students to note the difference between RG-gradient in Shadertoy vs S3D
 		// (Windows screen-space vs OpenGL screen-space, ask them how to fix it [answer: flip image vertically])!
-		Image& image = renderer.screen_image;
+		Image& image = renderer.framebuffer;
 		for (int y = 0; y < image.height; y++)
 		{
 			for (int x = 0; x < image.width; x++)

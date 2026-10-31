@@ -43,6 +43,19 @@ newoption
     default = "off"
 }
 
+newaction {
+    trigger = "clean",
+    description = "Remove generated project files",
+    execute = function()
+        os.rmdir("../.vs")
+        os.remove("../*.sln")
+        os.remove("../*.vcxproj")
+        os.remove("../*.vcxproj.filters")
+        os.remove("../*.vcxproj.user")
+        os.rmdir("../obj")
+    end
+}
+
 function download_progress(total, current)
     local ratio = current / total;
     ratio = math.min(math.max(ratio, 0), 1);
@@ -174,6 +187,8 @@ if (downloadRaylib) then
         location "../"
         targetdir "../bin/%{cfg.buildcfg}"
 
+        print(path.getabsolute("../src/main.cpp"))
+
         filter {"system:windows", "configurations:Release", "action:gmake*"}
             kind "WindowedApp"
             buildoptions { "-Wl,--subsystem,windows" }
@@ -189,23 +204,30 @@ if (downloadRaylib) then
 --          buildoptions { "-static" }
         filter{}
 
+        --["Header Files/*"] --> Physical folders are part of IDE filter ie Header Files/Math/Vector/vector3.h
+        --["Header Files"]   --> Physical folders are NOT part of IDe filter ie Header Files/vector3.h
         vpaths 
         {
-            ["Header Files/*"] = { "../src/**.h",  "../src/**.hpp"},
-            ["Source Files/*"] = {"../src/**.c", "src/**.cpp"},
+            --["Header Files/*"] = { "../src/**.h",  "../src/**.hpp"},
+            --["Source Files/*"] = {"../src/**.c", "../src/**.cpp"},
             --["Windows Resource Files/*"] = {"../src/**.rc", "../src/**.ico"},
             --["Game Resource Files/*"] = {"../resources/**"},
+            --["S3D"] = { "../src/main.cpp",  "../src/S3D.cpp"} -- This works if I to organize files manually
+            ["S3D"] = { "../src/**.h", "../src/**.cpp" }        -- Easiest for now
         }
         
         files {"../src/**.c", "../src/**.cpp", "../src/**.h", "../src/**.hpp"}
+
+        filter { "files:../src/**.cpp or ../src/**.c", "files:not ../src/main.cpp" }
+            buildaction "None"
+        filter {}
         
         --filter {"system:windows", "action:vs*"}
             --files {"../src/*.rc", "../src/*.ico"}
             --files {"../resources/**"}
-
-        filter{}
+        --filter{}
         
-        includedirs { "../src" }
+        includedirs { "../src" --[[os.matchdirs("../src/**") ]]}
         includedirs { "../include" }
 
         links {"raylib"}

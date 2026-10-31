@@ -1,1 +1,3 @@
+premake5.exe clean
 premake5.exe vs2026 --backend=rgfw --graphics=software
+pause

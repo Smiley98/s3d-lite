@@ -1,10 +1,11 @@
 
+
 void S3D_DrawRectangle(Renderer* renderer, Rectangle rec, Color color)
 {
 	assert(S3D_CheckViewportContainsRec(renderer, rec));
-	for (int y = rec.y; y < rec.y + rec.height; y++)
+	for (int y = (int)rec.y; y < (int)(rec.y + rec.height); y++)
 	{
-		for (int x = rec.x; x < rec.x + rec.width; x++)
+		for (int x = (int)rec.x; x < (int)(rec.x + rec.width); x++)
 		{
 			S3D_SetPixel(renderer, x, y, color);
 		}
@@ -14,23 +15,23 @@ void S3D_DrawRectangle(Renderer* renderer, Rectangle rec, Color color)
 void S3D_DrawRectangleLines(Renderer* renderer, Rectangle rec, Color color)
 {
 	assert(S3D_CheckViewportContainsRec(renderer, rec));
-	int x = rec.x;
-	int y = rec.y;
-	int w = rec.width;
-	int h = rec.height;
+	int x = (int)rec.x;
+	int y = (int)rec.y;
+	int w = (int)rec.width;
+	int h = (int)rec.height;
 
-	S3D_DrawLineX(renderer, y + 0, x, x + w, color);
-	S3D_DrawLineX(renderer, y + h, x, x + w, color);
-	S3D_DrawLineY(renderer, x + 0, y, y + h, color);
-	S3D_DrawLineY(renderer, x + w, y, y + h, color);
+	S3D_DrawLineX(renderer, x, y, w, color);
+	S3D_DrawLineY(renderer, x, y, h, color);
+	S3D_DrawLineX(renderer, x, y + h - 1, w, color);
+	S3D_DrawLineY(renderer, x + w - 1, y, h, color);
 }
 
 void S3D_DrawCircle(Renderer* renderer, Vector2 center, float radius, Color color)
 {
 	assert(S3D_CheckViewportContainsCircle(renderer, center, radius));
-	int cx = center.x;
-	int cy = center.y;
-	int cr = radius;
+	int cx = (int)center.x;
+	int cy = (int)center.y;
+	int cr = (int)radius;
 
 	int x = 0;
 	int y = cr;
@@ -65,9 +66,9 @@ void S3D_DrawCircle(Renderer* renderer, Vector2 center, float radius, Color colo
 void S3D_DrawCircleLines(Renderer* renderer, Vector2 center, float radius, Color color)
 {
 	assert(S3D_CheckViewportContainsCircle(renderer, center, radius));
-	int cx = center.x;
-	int cy = center.y;
-	int cr = radius;
+	int cx = (int)center.x;
+	int cy = (int)center.y;
+	int cr = (int)radius;
 
 	int x = 0;
 	int y = cr;

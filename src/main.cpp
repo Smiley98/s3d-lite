@@ -60,8 +60,8 @@ void AppInit(App* app)
 		Renderer& renderer = app->renderer;
 		renderer.viewport.x = 0.0f;
 		renderer.viewport.y = 0.0f;
-		renderer.viewport.width = GetScreenWidth() - 1.0f;   // 768 stores values 0..767
-		renderer.viewport.height = GetScreenHeight() - 1.0f; // 768 stores values 0..767
+		renderer.viewport.width = (float)GetScreenWidth();   // 768 pixels, valid indices 0..767
+		renderer.viewport.height = (float)GetScreenHeight(); // 768 pixels, valid indices 0..767
 
 		renderer.color_buffer = GenImageColor(GetScreenWidth(), GetScreenHeight(), BLACK);
 		app->framebuffer = LoadTextureFromImage(renderer.color_buffer);

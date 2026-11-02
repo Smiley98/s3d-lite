@@ -14,15 +14,14 @@ class Demo1 : public Demo
 public:
 	void Update(Renderer* renderer) final
 	{
-		// Get students to note the difference between RG-gradient in Shadertoy vs S3D
-		// (Windows screen-space vs OpenGL screen-space, ask them how to fix it [answer: flip image vertically])!
 		Image& image = renderer->color_buffer;
+
 		for (int y = 0; y < image.height; y++)
 		{
 			for (int x = 0; x < image.width; x++)
 			{
-				float u = x / (float)image.width;
-				float v = y / (float)image.height;
+				float u = x / (float)(image.width  - 1);
+				float v = y / (float)(image.height - 1);
 				Color color = ColorFromNormalized({ u, v, 0.0f, 1.0f });
 
 				S3D_SetPixel(renderer, x, y, color);
@@ -62,7 +61,7 @@ public:
 		Vector2 b = S3D_GetMousePosition(renderer->viewport);
 
 		S3D_ClearColor(renderer, BLACK);
-		S3D_DrawLine(renderer, a.x, a.y, b.x, b.y, ORANGE, true);
+		S3D_DrawLine(renderer, a.x, a.y, b.x, b.y, ORANGE);
 	}
 };
 
@@ -128,8 +127,8 @@ public:
 		center_rec.y = vp.height * 0.5f - center_rec.height;
 
 		S3D_ClearColor(renderer, BLACK);
-		S3D_DrawLineX(renderer, 100, vp.x, vp.width, RED);
-		S3D_DrawLineY(renderer, 100, vp.y, vp.height, GREEN);
+		S3D_DrawLineX(renderer, 0, 100, vp.width, RED);
+		S3D_DrawLineY(renderer, 100, 0, vp.height, GREEN);
 		S3D_DrawRectangle(renderer, center_rec, ORANGE);
 	}
 };

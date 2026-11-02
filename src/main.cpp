@@ -7,6 +7,7 @@ enum DemoType
 	DEMO_03_SCREEN_SPACE,
 	DEMO_04_ORTHO_PROJ,
 	DEMO_05_SCREEN_NDC_ORTHO,
+	DEMO_06_SHAPES_TEST,
 	DEMO_TYPE_COUNT
 };
 
@@ -35,11 +36,11 @@ int main()
 	while (!WindowShouldClose())
 	{
 		Demo* demo = app.demos[app.demo_index];
-		demo->Update(app.renderer);
-		ImageFlipVertical(&app.renderer.framebuffer);
+		demo->Update(&app.renderer);
+		ImageFlipVertical(&app.renderer.color_buffer);
 
 		BeginDrawing();
-			UpdateTexture(app.framebuffer, app.renderer.framebuffer.data);
+			UpdateTexture(app.framebuffer, app.renderer.color_buffer.data);
 			DrawTexture(app.framebuffer, 0, 0, WHITE);
 			demo->Draw(app.renderer);
 			AppDrawDemosList(&app);
@@ -62,8 +63,8 @@ void AppInit(App* app)
 		renderer.viewport.width = GetScreenWidth() - 1.0f;   // 768 stores values 0..767
 		renderer.viewport.height = GetScreenHeight() - 1.0f; // 768 stores values 0..767
 
-		renderer.framebuffer = GenImageColor(GetScreenWidth(), GetScreenHeight(), BLACK);
-		app->framebuffer = LoadTextureFromImage(renderer.framebuffer);
+		renderer.color_buffer = GenImageColor(GetScreenWidth(), GetScreenHeight(), BLACK);
+		app->framebuffer = LoadTextureFromImage(renderer.color_buffer);
 	}
 
 	{
@@ -73,23 +74,24 @@ void AppInit(App* app)
 		demos[DEMO_03_SCREEN_SPACE] = new Demo3;
 		demos[DEMO_04_ORTHO_PROJ] = new Demo4;
 		demos[DEMO_05_SCREEN_NDC_ORTHO] = new Demo5;
+		demos[DEMO_06_SHAPES_TEST] = new Demo6;
 	}
 
 	app->demo_index = DEMO_TYPE_COUNT - 1;
-	app->demos[app->demo_index]->Load(app->renderer);
+	app->demos[app->demo_index]->Load(&app->renderer);
 	SetWindowTitle(GetDemoName(app->demo_index));
 }
 
 void AppQuit(App* app)
 {
-	app->demos[app->demo_index]->Unload(app->renderer);
+	app->demos[app->demo_index]->Unload(&app->renderer);
 	for (int i = 0; i < DEMO_TYPE_COUNT; i++)
 	{
 		delete app->demos[i];
 	}
 
 	UnloadTexture(app->framebuffer);
-	UnloadImage(app->renderer.framebuffer);
+	UnloadImage(app->renderer.color_buffer);
 	CloseWindow();
 }
 
@@ -114,9 +116,9 @@ void AppDrawDemosList(App* app)
 		{
 			SetWindowTitle(GetDemoName(demo_index));
 
-			app->demos[demo_index]->Unload(app->renderer);
+			app->demos[demo_index]->Unload(&app->renderer);
 			app->demo_index = demo_index;
-			app->demos[demo_index]->Load(app->renderer);
+			app->demos[demo_index]->Load(&app->renderer);
 
 			demo_select = false;
 		}
@@ -140,7 +142,8 @@ const char* GetDemoNames()
 		"02: NDC Circle;"
 		"03: Screen-Space Line;"
 		"04: Orthographic Projection;"
-		"05: Screen vs NDC vs Projection";
+		"05: Screen vs NDC vs Projection;"
+		"06: Rasterized Shapes Test";
 	
 	return demo_names;
 }

@@ -123,12 +123,21 @@ public:
 		Rectangle center_rec;
 		center_rec.width = 20.0f;
 		center_rec.height = 20.0f;
-		center_rec.x = vp.width  * 0.5f - center_rec.width;
-		center_rec.y = vp.height * 0.5f - center_rec.height;
+		center_rec.x = vp.width  * 0.5f - center_rec.width * 0.5f;
+		center_rec.y = vp.height * 0.5f - center_rec.height * 0.5f;
 
 		S3D_ClearColor(renderer, BLACK);
 		S3D_DrawLineX(renderer, 0, 100, vp.width, RED);
 		S3D_DrawLineY(renderer, 100, 0, vp.height, GREEN);
 		S3D_DrawRectangle(renderer, center_rec, ORANGE);
+		S3D_DrawRectangleLines(renderer, center_rec, RED);
+		S3D_DrawLine(renderer, vp.width * 0.5f, vp.height * 0.5f, mouse.x, mouse.y, GOLD);
+
+		float radius = 5.0f;
+		if (S3D_CheckViewportContainsCircle(renderer, mouse, radius))
+		{
+			S3D_DrawCircle(renderer, mouse, radius, GOLD);
+			S3D_DrawCircleLines(renderer, mouse, radius, RED);
+		}
 	}
 };

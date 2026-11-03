@@ -16,7 +16,7 @@ struct App
 	Demo* demos[DEMO_TYPE_COUNT];
 	int demo_index;
 
-	Renderer renderer;
+	S3D_Renderer renderer;
 	Texture framebuffer;
 };
 
@@ -42,7 +42,7 @@ int main()
 		BeginDrawing();
 			UpdateTexture(app.framebuffer, app.renderer.color_buffer.data);
 			DrawTexture(app.framebuffer, 0, 0, WHITE);
-			demo->Draw(app.renderer);
+			demo->Draw(&app.renderer);
 			AppDrawDemosList(&app);
 			DrawFPS(680, 10);
 		EndDrawing();
@@ -57,13 +57,11 @@ void AppInit(App* app)
 	InitWindow(768, 768, "s3d-lite");
 
 	{
-		Renderer& renderer = app->renderer;
-		renderer.viewport.x = 0.0f;
-		renderer.viewport.y = 0.0f;
-		renderer.viewport.width = (float)GetScreenWidth();   // 768 pixels, valid indices 0..767
-		renderer.viewport.height = (float)GetScreenHeight(); // 768 pixels, valid indices 0..767
+		S3D_Renderer& renderer = app->renderer;
+		renderer.width = GetScreenWidth();
+		renderer.height = GetScreenHeight();
 
-		renderer.color_buffer = GenImageColor(GetScreenWidth(), GetScreenHeight(), BLACK);
+		renderer.color_buffer = GenImageColor(renderer.width, renderer.height, BLACK);
 		app->framebuffer = LoadTextureFromImage(renderer.color_buffer);
 	}
 

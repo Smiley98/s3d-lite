@@ -1,45 +1,45 @@
 
-void S3D_DrawLineX(Renderer* renderer, int x, int y, int length, Color color)
+void S3D_DrawLineX(S3D_Renderer* renderer, int row, int x0, int x1, Color color)
 {
-	assert(length >= 0);
+	x0 = x0 < x1 ? x0 : x1;
 
-	Rectangle line_rec;
-	line_rec.x = (float)x;
-	line_rec.y = (float)y;
-	line_rec.width = (float)length;
-	line_rec.height = 1.0f;
-	assert(S3D_CheckViewportContainsRec(renderer, line_rec));
+	S3D_Rectangle bounds;
+	bounds.min.x = x0;
+	bounds.max.x = x1;
+	bounds.min.y = row;
+	bounds.max.y = row;
+	assert(S3D_CheckScreenContainsRec(renderer, bounds));
 
-	for (int i = 0; i < length; i++)
-		S3D_SetPixel(renderer, x + i, y, color);
+	for (int i = 0; i <= x1 - x0; i++)
+		S3D_SetPixel(renderer, x0 + i, row, color);
 }
 
-void S3D_DrawLineY(Renderer* renderer, int x, int y, int length, Color color)
+void S3D_DrawLineY(S3D_Renderer* renderer, int col, int y0, int y1, Color color)
 {
-	assert(length >= 0);
+	y0 = y0 < y1 ? y0 : y1;
 
-	Rectangle line_rec;
-	line_rec.x = (float)x;
-	line_rec.y = (float)y;
-	line_rec.width = 1.0f;
-	line_rec.height = (float)length;
-	assert(S3D_CheckViewportContainsRec(renderer, line_rec));
+	S3D_Rectangle bounds;
+	bounds.min.y = y0;
+	bounds.max.y = y1;
+	bounds.min.x = col;
+	bounds.max.x = col;
+	assert(S3D_CheckScreenContainsRec(renderer, bounds));
 
-	for (int i = 0; i < length; i++)
-		S3D_SetPixel(renderer, x, y + i, color);
+	for (int i = 0; i <= y1 - y0; i++)
+		S3D_SetPixel(renderer, col, y0 + i, color);
 }
 
-void S3D_DrawLine(Renderer* renderer, int x0, int y0, int x1, int y1, Color color)
+void S3D_DrawLine(S3D_Renderer* renderer, int x0, int y0, int x1, int y1, Color color)
 {
 	int dx = x1 - x0;
 	int dy = y1 - y0;
 
-	Rectangle line_rec;
-	line_rec.x = (float)(x0 < x1 ? x0 : x1);
-	line_rec.y = (float)(y0 < y1 ? y0 : y1);
-	line_rec.width  = (float)(abs(dx) + 1);
-	line_rec.height = (float)(abs(dy) + 1);
-	assert(S3D_CheckViewportContainsRec(renderer, line_rec));
+	S3D_Rectangle bounds;
+	bounds.min.x = x0 < x1 ? x0 : x1;
+	bounds.min.y = y0 < y1 ? y0 : y1;
+	bounds.max.x = bounds.min.x + abs(dx);
+	bounds.max.y = bounds.min.y + abs(dy);
+	assert(S3D_CheckScreenContainsRec(renderer, bounds));
 
 	int steps = abs(dx) > abs(dy) ? abs(dx) : abs(dy);
 	if (steps == 0)

@@ -1,18 +1,18 @@
 class Demo
 {
 public:
-	virtual void Load(Renderer* renderer) {}
-	virtual void Unload(Renderer* renderer) {}
+	virtual void Load(S3D_Renderer* renderer) {}
+	virtual void Unload(S3D_Renderer* renderer) {}
 
-	virtual void Update(Renderer* renderer) {}
-	virtual void Draw(const Renderer& renderer) const {}
+	virtual void Update(S3D_Renderer* renderer) {}
+	virtual void Draw(S3D_Renderer* renderer) {}
 };
 
 // Screen-space gradient
 class Demo1 : public Demo
 {
 public:
-	void Update(Renderer* renderer) final
+	void Update(S3D_Renderer* renderer) final
 	{
 		Image& image = renderer->color_buffer;
 
@@ -34,14 +34,14 @@ public:
 class Demo2 : public Demo
 {
 public:
-	void Update(Renderer* renderer) final
+	void Update(S3D_Renderer* renderer) final
 	{
 		Image& image = renderer->color_buffer;
 		for (int y = 0; y < image.height; y++)
 		{
 			for (int x = 0; x < image.width; x++)
 			{
-				Vector2 ndc = S3D_ScreenToNDC({ (float)x, (float)y }, renderer->viewport);
+				Vector2 ndc = S3D_ScreenToNDC(renderer, { (float)x, (float)y });
 				float d = Vector2Length(ndc);
 				Color color = ColorFromNormalized({ d, d, d, 1.0f });
 
@@ -55,10 +55,10 @@ public:
 class Demo3 : public Demo
 {
 public:
-	void Update(Renderer* renderer) final
+	void Update(S3D_Renderer* renderer) final
 	{
 		Vector2 a = { GetScreenWidth() * 0.5f, GetScreenHeight() * 0.5f };
-		Vector2 b = S3D_GetMousePosition(renderer->viewport);
+		Vector2 b = S3D_GetMousePosition(renderer);
 
 		S3D_ClearColor(renderer, BLACK);
 		S3D_DrawLine(renderer, a.x, a.y, b.x, b.y, ORANGE);
@@ -69,7 +69,7 @@ public:
 class Demo4 : public Demo
 {
 public:
-	void Update(Renderer* renderer) final
+	void Update(S3D_Renderer* renderer) final
 	{
 		Vector3 a = Vector3Zeros;
 		Vector3 b = { 100.0f, 100.0f, 0.0f };
@@ -78,8 +78,8 @@ public:
 		Vector3 a_clip = a * proj;
 		Vector3 b_clip = b * proj;
 
-		Vector2 a_screen = S3D_NDCToScreen({ a_clip.x, a_clip.y }, renderer->viewport);
-		Vector2 b_screen = S3D_NDCToScreen({ b_clip.x, b_clip.y }, renderer->viewport);
+		Vector2 a_screen = S3D_NDCToScreen(renderer, { a_clip.x, a_clip.y });
+		Vector2 b_screen = S3D_NDCToScreen(renderer, { b_clip.x, b_clip.y });
 
 		S3D_ClearColor(renderer, BLACK);
 		S3D_DrawLine(renderer, a_screen.x, a_screen.y, b_screen.x, b_screen.y, ORANGE);
@@ -90,18 +90,18 @@ public:
 class Demo5 : public Demo
 {
 public:
-	void Update(Renderer* renderer) final
+	void Update(S3D_Renderer* renderer) final
 	{
-		Vector2 mouse_screen = S3D_GetMousePosition(renderer->viewport);
+		Vector2 mouse_screen = S3D_GetMousePosition(renderer);
 
 		S3D_ClearColor(renderer, BLACK);
 		S3D_DrawLine(renderer, 384, 384, mouse_screen.x, mouse_screen.y, ORANGE);
 	}
 
-	void Draw(const Renderer& renderer) const final
+	void Draw(S3D_Renderer* renderer) final
 	{
 		Vector2 mouse_screen = GetMousePosition();
-		Vector2 mouse_ndc = S3D_ScreenToNDC(S3D_GetMousePosition(renderer.viewport), renderer.viewport);
+		Vector2 mouse_ndc = S3D_ScreenToNDC(renderer, S3D_GetMousePosition(renderer));
 		Matrix proj = MatrixOrtho(-500.0f, 500.0f, -500.0f, 500.0f, -1.0f, 1.0f);
 		Vector2 mouse_clip = mouse_ndc * MatrixInvert(proj);
 		
@@ -115,29 +115,30 @@ public:
 class Demo6 : public Demo
 {
 public:
-	void Update(Renderer* renderer) final
+	void Update(S3D_Renderer* renderer) final
 	{
-		Vector2 mouse = S3D_GetMousePosition(renderer->viewport);
-		Rectangle vp = renderer->viewport;
+		Vector2 mouse = S3D_GetMousePosition(renderer);
 
-		Rectangle center_rec;
-		center_rec.width = 20.0f;
-		center_rec.height = 20.0f;
-		center_rec.x = vp.width  * 0.5f - center_rec.width * 0.5f;
-		center_rec.y = vp.height * 0.5f - center_rec.height * 0.5f;
+		S3D_Rectangle center_rec;
+		center_rec.min.x = renderer->width  / 2 - 20;
+		center_rec.min.y = renderer->height / 2 - 20;
+		center_rec.max.x = renderer->width  / 2 + 20;
+		center_rec.max.y = renderer->height / 2 + 20;
 
 		S3D_ClearColor(renderer, BLACK);
-		S3D_DrawLineX(renderer, 0, 100, vp.width, RED);
-		S3D_DrawLineY(renderer, 100, 0, vp.height, GREEN);
+
+		S3D_DrawLineX(renderer, 100, 0, renderer->width - 1, RED);
+		S3D_DrawLineY(renderer, 100, 0, renderer->height - 1, GREEN);
+		
 		S3D_DrawRectangle(renderer, center_rec, ORANGE);
 		S3D_DrawRectangleLines(renderer, center_rec, RED);
-		S3D_DrawLine(renderer, vp.width * 0.5f, vp.height * 0.5f, mouse.x, mouse.y, GOLD);
-
-		float radius = 5.0f;
-		if (S3D_CheckViewportContainsCircle(renderer, mouse, radius))
+		S3D_DrawLine(renderer, renderer->width / 2, renderer->height / 2, mouse.x, mouse.y, GOLD);
+		
+		int radius = 5;
+		if (S3D_CheckScreenContainsCircle(renderer, mouse.x, mouse.y, radius))
 		{
-			S3D_DrawCircle(renderer, mouse, radius, GOLD);
-			S3D_DrawCircleLines(renderer, mouse, radius, RED);
+			S3D_DrawCircle(renderer, mouse.x, mouse.y, radius, GOLD);
+			S3D_DrawCircleLines(renderer, mouse.x, mouse.y, radius, RED);
 		}
 	}
 };

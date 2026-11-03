@@ -1,37 +1,28 @@
 
-
-void S3D_DrawRectangle(Renderer* renderer, Rectangle rec, Color color)
+void S3D_DrawRectangle(S3D_Renderer* renderer, S3D_Rectangle rec, Color color)
 {
-	assert(S3D_CheckViewportContainsRec(renderer, rec));
-	for (int y = (int)rec.y; y < (int)(rec.y + rec.height); y++)
+	assert(S3D_CheckScreenContainsRec(renderer, rec));
+	for (int y = rec.min.y; y <= rec.max.y; y++)
 	{
-		for (int x = (int)rec.x; x < (int)(rec.x + rec.width); x++)
+		for (int x = rec.min.x; x <= rec.max.x; x++)
 		{
 			S3D_SetPixel(renderer, x, y, color);
 		}
 	}
 }
 
-void S3D_DrawRectangleLines(Renderer* renderer, Rectangle rec, Color color)
+void S3D_DrawRectangleLines(S3D_Renderer* renderer, S3D_Rectangle rec, Color color)
 {
-	assert(S3D_CheckViewportContainsRec(renderer, rec));
-	int x = (int)rec.x;
-	int y = (int)rec.y;
-	int w = (int)rec.width;
-	int h = (int)rec.height;
-
-	S3D_DrawLineX(renderer, x, y, w, color);
-	S3D_DrawLineY(renderer, x, y, h, color);
-	S3D_DrawLineX(renderer, x, y + h - 1, w, color);
-	S3D_DrawLineY(renderer, x + w - 1, y, h, color);
+	assert(S3D_CheckScreenContainsRec(renderer, rec));
+	S3D_DrawLineX(renderer, rec.min.y, rec.min.x, rec.max.x, color);
+	S3D_DrawLineX(renderer, rec.max.y, rec.min.x, rec.max.x, color);
+	S3D_DrawLineY(renderer, rec.min.x, rec.min.y, rec.max.y, color);
+	S3D_DrawLineY(renderer, rec.max.x, rec.min.y, rec.max.y, color);
 }
 
-void S3D_DrawCircle(Renderer* renderer, Vector2 center, float radius, Color color)
+void S3D_DrawCircle(S3D_Renderer* renderer, int cx, int cy, int cr, Color color)
 {
-	assert(S3D_CheckViewportContainsCircle(renderer, center, radius));
-	int cx = (int)center.x;
-	int cy = (int)center.y;
-	int cr = (int)radius;
+	assert(S3D_CheckScreenContainsCircle(renderer, cx, cy, cr));
 
 	int x = 0;
 	int y = cr;
@@ -63,12 +54,9 @@ void S3D_DrawCircle(Renderer* renderer, Vector2 center, float radius, Color colo
 	}
 }
 
-void S3D_DrawCircleLines(Renderer* renderer, Vector2 center, float radius, Color color)
+void S3D_DrawCircleLines(S3D_Renderer* renderer, int cx, int cy, int cr, Color color)
 {
-	assert(S3D_CheckViewportContainsCircle(renderer, center, radius));
-	int cx = (int)center.x;
-	int cy = (int)center.y;
-	int cr = (int)radius;
+	assert(S3D_CheckScreenContainsCircle(renderer, cx, cy, cr));
 
 	int x = 0;
 	int y = cr;

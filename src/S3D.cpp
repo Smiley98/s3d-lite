@@ -6,9 +6,22 @@
 #include <vector>
 #include <cassert>
 
-struct Renderer
+struct Vector2i
 {
-	Rectangle viewport;
+	int x;
+	int y;
+};
+
+struct S3D_Rectangle
+{
+	Vector2i min;
+	Vector2i max;
+};
+
+struct S3D_Renderer
+{
+	int width;
+	int height;
 	Image color_buffer;
 	//Image depth_buffer;
 };

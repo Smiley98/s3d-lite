@@ -1,64 +1,49 @@
 
-inline Vector2 S3D_NDCToScreen(Vector2 ndc, Rectangle viewport)
+inline Vector2 S3D_NDCToScreen(S3D_Renderer* renderer, Vector2 ndc)
 {
 	Vector2 screen;
-	screen.x = (ndc.x + 1.0f) * 0.5f * (viewport.width  - 1.0f) + viewport.x;
-	screen.y = (ndc.y + 1.0f) * 0.5f * (viewport.height - 1.0f) + viewport.y;
+	screen.x = (ndc.x + 1.0f) * 0.5f * ((float)renderer->width  - 1.0f);
+	screen.y = (ndc.y + 1.0f) * 0.5f * ((float)renderer->height - 1.0f);
 	return screen;
 }
 
-inline Vector2 S3D_ScreenToNDC(Vector2 screen, Rectangle viewport)
+inline Vector2 S3D_ScreenToNDC(S3D_Renderer* renderer, Vector2 screen)
 {
 	Vector2 ndc;
-	ndc.x = (screen.x - viewport.x) / ((viewport.width  - 1.0f) * 0.5f) - 1.0f;
-	ndc.y = (screen.y - viewport.y) / ((viewport.height - 1.0f) * 0.5f) - 1.0f;
+	ndc.x = (screen.x / (((float)renderer->width  - 1.0f) * 0.5f)) - 1.0f;
+	ndc.y = (screen.y / (((float)renderer->height - 1.0f) * 0.5f)) - 1.0f;
 	return ndc;
 }
 
-inline float S3D_ViewportMaxX(Rectangle viewport)
+inline Vector2 S3D_ClampToScreen(S3D_Renderer* renderer, Vector2 position)
 {
-	return viewport.x + viewport.width - 1.0f;
+	position = Vector2Clamp(position, Vector2Zeros, { renderer->width - 1.0f, renderer->height - 1.0f });
+	return position;
 }
 
-inline float S3D_ViewportMaxY(Rectangle viewport)
+inline Vector2 S3D_GetMousePosition(S3D_Renderer* renderer)
 {
-	return viewport.y + viewport.height - 1.0f;
-}
-
-inline Vector2 S3D_ClampToViewport(Vector2 screen, Rectangle viewport)
-{
-	screen = Vector2Clamp(
-		screen,
-		{ viewport.x, viewport.y },
-		{ S3D_ViewportMaxX(viewport), S3D_ViewportMaxY(viewport) });
-	return screen;
-}
-
-inline Vector2 S3D_GetMousePosition(Rectangle viewport)
-{
-	Vector2 mouse = S3D_ClampToViewport(GetMousePosition(), viewport);
-	mouse.y = S3D_ViewportMaxY(viewport) - (mouse.y - viewport.y);
+	Vector2 mouse = S3D_ClampToScreen(renderer, GetMousePosition());
+	mouse.y = (renderer->height - 1.0f) - mouse.y;
 	return mouse;
 }
 
-inline bool S3D_CheckViewportContainsRec(Renderer* renderer, Rectangle rec)
+inline bool S3D_CheckScreenContainsRec(S3D_Renderer* renderer, S3D_Rectangle rec)
 {
-	Rectangle vp = renderer->viewport;
 	bool result =
-		rec.x >= vp.x &&
-		rec.x + rec.width  <= vp.x + vp.width &&
-		rec.y >= vp.y &&
-		rec.y + rec.height <= vp.y + vp.height;
+		rec.min.x >= 0 &&
+		rec.min.y >= 0 &&
+		rec.max.x < renderer->width &&
+		rec.max.y < renderer->height;
 	return result;
 }
 
-inline bool S3D_CheckViewportContainsCircle(Renderer* renderer, Vector2 center, float radius)
+inline bool S3D_CheckScreenContainsCircle(S3D_Renderer* renderer, int cx, int cy, int cr)
 {
-	Rectangle vp = renderer->viewport;
-	bool result =
-		center.x - radius >= vp.x &&
-		center.x + radius <= S3D_ViewportMaxX(vp) &&
-		center.y - radius >= vp.y &&
-		center.y + radius <= S3D_ViewportMaxY(vp);
+	S3D_Rectangle rec;
+	rec.min = { cx - cr, cy - cr };
+	rec.max = { cx + cr, cy + cr };
+
+	bool result = S3D_CheckScreenContainsRec(renderer, rec);
 	return result;
 }

@@ -14,14 +14,12 @@ class Demo1 : public Demo
 public:
 	void Update(S3D_Renderer* renderer) final
 	{
-		Image& image = renderer->color_buffer;
-
-		for (int y = 0; y < image.height; y++)
+		for (int y = 0; y < renderer->height; y++)
 		{
-			for (int x = 0; x < image.width; x++)
+			for (int x = 0; x < renderer->width; x++)
 			{
-				float u = x / (float)(image.width  - 1);
-				float v = y / (float)(image.height - 1);
+				float u = x / (float)(renderer->width  - 1);
+				float v = y / (float)(renderer->height - 1);
 				Color color = ColorFromNormalized({ u, v, 0.0f, 1.0f });
 
 				S3D_SetPixel(renderer, x, y, color);
@@ -36,10 +34,9 @@ class Demo2 : public Demo
 public:
 	void Update(S3D_Renderer* renderer) final
 	{
-		Image& image = renderer->color_buffer;
-		for (int y = 0; y < image.height; y++)
+		for (int y = 0; y < renderer->height; y++)
 		{
-			for (int x = 0; x < image.width; x++)
+			for (int x = 0; x < renderer->width; x++)
 			{
 				Vector2 ndc = S3D_ScreenToNDC(renderer, { (float)x, (float)y });
 				float d = Vector2Length(ndc);

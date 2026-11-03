@@ -9,6 +9,7 @@ enum DemoType
 	DEMO_05_SCREEN_NDC_ORTHO,
 	DEMO_06_SHAPES_TEST,
 	DEMO_07_WIREFRAMES,
+	DEMO_08_WIREFRAMES_INDEXED,
 	DEMO_TYPE_COUNT
 };
 
@@ -75,6 +76,7 @@ void AppInit(App* app)
 		demos[DEMO_05_SCREEN_NDC_ORTHO] = new Demo5;
 		demos[DEMO_06_SHAPES_TEST] = new Demo6;
 		demos[DEMO_07_WIREFRAMES] = new Demo7;
+		demos[DEMO_08_WIREFRAMES_INDEXED] = new Demo8;
 	}
 
 	app->demo_index = DEMO_TYPE_COUNT - 1;
@@ -144,7 +146,8 @@ const char* GetDemoNames()
 		"04: Orthographic Projection;"
 		"05: Screen vs NDC vs Projection;"
 		"06: Rasterized Shapes Test;"
-		"07: Wireframes";
+		"07: Wireframes;"
+		"08: Wireframes Indexed";
 	
 	return demo_names;
 }

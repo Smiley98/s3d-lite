@@ -164,3 +164,48 @@ public:
 private:
 	std::vector<Vector3> positions;
 };
+
+// Wireframes indexed
+class Demo8 : public Demo
+{
+public:
+	void Load(S3D_Renderer* renderer) final
+	{
+		positions.resize(4);
+		positions[0] = {  0.75f, -0.75f, 0.0f }; // bottom-right
+		positions[1] = {  0.75f,  0.75f, 0.0f }; // top-right
+		positions[2] = { -0.75f,  0.75f, 0.0f }; // top-left
+		positions[3] = { -0.75f, -0.75f, 0.0f }; // bottom-left
+
+		indices.resize(6);
+		indices[0] = 0;
+		indices[1] = 1;
+		indices[2] = 2;
+		indices[3] = 2;
+		indices[4] = 3;
+		indices[5] = 0;
+	}
+
+	void Unload(S3D_Renderer* renderer) final
+	{
+		indices.clear();
+		positions.clear();
+	}
+
+	void Update(S3D_Renderer* renderer) final
+	{
+		S3D_ClearColor(renderer, BLACK);
+
+		for (size_t i = 0; i < indices.size(); i += 3)
+		{
+			Vector3 v0 = positions[indices[i + 0]];
+			Vector3 v1 = positions[indices[i + 1]];
+			Vector3 v2 = positions[indices[i + 2]];
+			S3D_DrawTriangleWireframes(renderer, v0, v1, v2, RED);
+		}
+	}
+
+private:
+	std::vector<Vector3> positions;
+	std::vector<uint16_t> indices;
+};

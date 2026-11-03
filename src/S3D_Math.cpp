@@ -1,13 +1,13 @@
 
-inline Vector2 S3D_NDCToScreen(S3D_Renderer* renderer, Vector2 ndc)
+inline Vector2i S3D_NDCToScreen(S3D_Renderer* renderer, Vector2 ndc)
 {
-	Vector2 screen;
-	screen.x = (ndc.x + 1.0f) * 0.5f * ((float)renderer->width  - 1.0f);
-	screen.y = (ndc.y + 1.0f) * 0.5f * ((float)renderer->height - 1.0f);
+	Vector2i screen;
+	screen.x = int((ndc.x + 1.0f) * 0.5f * ((float)renderer->width  - 1.0f));
+	screen.y = int((ndc.y + 1.0f) * 0.5f * ((float)renderer->height - 1.0f));
 	return screen;
 }
 
-inline Vector2 S3D_ScreenToNDC(S3D_Renderer* renderer, Vector2 screen)
+inline Vector2 S3D_ScreenToNDC(S3D_Renderer* renderer, Vector2i screen)
 {
 	Vector2 ndc;
 	ndc.x = (screen.x / (((float)renderer->width  - 1.0f) * 0.5f)) - 1.0f;
@@ -15,16 +15,21 @@ inline Vector2 S3D_ScreenToNDC(S3D_Renderer* renderer, Vector2 screen)
 	return ndc;
 }
 
-inline Vector2 S3D_ClampToScreen(S3D_Renderer* renderer, Vector2 position)
+inline Vector2i S3D_ClampToScreen(S3D_Renderer* renderer, Vector2i position)
 {
-	position = Vector2Clamp(position, Vector2Zeros, { renderer->width - 1.0f, renderer->height - 1.0f });
+	Vector2i min = { 0, 0 };
+	Vector2i max = { renderer->width - 1, renderer->height - 1 };
+	position.x = position.x < min.x ? min.x : position.x;
+	position.x = position.x > max.x ? max.x : position.x;
+	position.y = position.y < min.y ? min.y : position.y;
+	position.y = position.y > max.y ? max.y : position.y;
 	return position;
 }
 
-inline Vector2 S3D_GetMousePosition(S3D_Renderer* renderer)
+inline Vector2i S3D_GetMousePosition(S3D_Renderer* renderer)
 {
-	Vector2 mouse = S3D_ClampToScreen(renderer, GetMousePosition());
-	mouse.y = (renderer->height - 1.0f) - mouse.y;
+	Vector2i mouse = S3D_ClampToScreen(renderer, { (int)GetMousePosition().x, (int)GetMousePosition().y });
+	mouse.y = (renderer->height - 1) - mouse.y;
 	return mouse;
 }
 

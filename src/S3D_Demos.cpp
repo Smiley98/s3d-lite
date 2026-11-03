@@ -38,7 +38,7 @@ public:
 		{
 			for (int x = 0; x < renderer->width; x++)
 			{
-				Vector2 ndc = S3D_ScreenToNDC(renderer, { (float)x, (float)y });
+				Vector2 ndc = S3D_ScreenToNDC(renderer, { x, y });
 				float d = Vector2Length(ndc);
 				Color color = ColorFromNormalized({ d, d, d, 1.0f });
 
@@ -54,11 +54,9 @@ class Demo3 : public Demo
 public:
 	void Update(S3D_Renderer* renderer) final
 	{
-		Vector2 a = { GetScreenWidth() * 0.5f, GetScreenHeight() * 0.5f };
-		Vector2 b = S3D_GetMousePosition(renderer);
-
+		Vector2i mouse = S3D_GetMousePosition(renderer);
 		S3D_ClearColor(renderer, BLACK);
-		S3D_DrawLine(renderer, a.x, a.y, b.x, b.y, ORANGE);
+		S3D_DrawLine(renderer, renderer->width / 2, renderer->height / 2, mouse.x, mouse.y, ORANGE);
 	}
 };
 
@@ -75,8 +73,8 @@ public:
 		Vector3 a_clip = a * proj;
 		Vector3 b_clip = b * proj;
 
-		Vector2 a_screen = S3D_NDCToScreen(renderer, { a_clip.x, a_clip.y });
-		Vector2 b_screen = S3D_NDCToScreen(renderer, { b_clip.x, b_clip.y });
+		Vector2i a_screen = S3D_NDCToScreen(renderer, { a_clip.x, a_clip.y });
+		Vector2i b_screen = S3D_NDCToScreen(renderer, { b_clip.x, b_clip.y });
 
 		S3D_ClearColor(renderer, BLACK);
 		S3D_DrawLine(renderer, a_screen.x, a_screen.y, b_screen.x, b_screen.y, ORANGE);
@@ -89,7 +87,7 @@ class Demo5 : public Demo
 public:
 	void Update(S3D_Renderer* renderer) final
 	{
-		Vector2 mouse_screen = S3D_GetMousePosition(renderer);
+		Vector2i mouse_screen = S3D_GetMousePosition(renderer);
 
 		S3D_ClearColor(renderer, BLACK);
 		S3D_DrawLine(renderer, 384, 384, mouse_screen.x, mouse_screen.y, ORANGE);
@@ -114,7 +112,7 @@ class Demo6 : public Demo
 public:
 	void Update(S3D_Renderer* renderer) final
 	{
-		Vector2 mouse = S3D_GetMousePosition(renderer);
+		Vector2i mouse = S3D_GetMousePosition(renderer);
 
 		S3D_Rectangle center_rec;
 		center_rec.min.x = renderer->width  / 2 - 20;

@@ -1,7 +1,7 @@
 
 void S3D_DrawLineX(S3D_Renderer* renderer, int row, int x0, int x1, Color color)
 {
-	x0 = x0 < x1 ? x0 : x1;
+	if (x0 > x1) std::swap(x0, x1);
 
 	S3D_Rectangle bounds;
 	bounds.min.x = x0;
@@ -16,7 +16,7 @@ void S3D_DrawLineX(S3D_Renderer* renderer, int row, int x0, int x1, Color color)
 
 void S3D_DrawLineY(S3D_Renderer* renderer, int col, int y0, int y1, Color color)
 {
-	y0 = y0 < y1 ? y0 : y1;
+	if (y0 > y1) std::swap(y0, y1);
 
 	S3D_Rectangle bounds;
 	bounds.min.y = y0;

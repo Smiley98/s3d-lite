@@ -39,7 +39,8 @@ void S3D_DrawLine(S3D_Renderer* renderer, int x0, int y0, int x1, int y1, Color 
 	bounds.min.y = y0 < y1 ? y0 : y1;
 	bounds.max.x = bounds.min.x + abs(dx);
 	bounds.max.y = bounds.min.y + abs(dy);
-	assert(S3D_CheckScreenContainsRec(renderer, bounds));
+	//assert(S3D_CheckScreenContainsRec(renderer, bounds));
+	if (!S3D_CheckScreenContainsRec(renderer, bounds)) return;
 
 	int steps = abs(dx) > abs(dy) ? abs(dx) : abs(dy);
 	if (steps == 0)

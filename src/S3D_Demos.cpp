@@ -137,3 +137,30 @@ public:
 		}
 	}
 };
+
+// Wireframes
+class Demo7 : public Demo
+{
+public:
+	void Load(S3D_Renderer* renderer) final
+	{
+		positions.resize(3);
+		positions[0] = {  0.5f, -0.5f, 0.0f };
+		positions[1] = {  0.0f,  0.5f, 0.0f };
+		positions[2] = { -0.5f, -0.5f, 0.0f };
+	}
+
+	void Unload(S3D_Renderer* renderer) final
+	{
+		positions.clear();
+	}
+
+	void Update(S3D_Renderer* renderer) final
+	{
+		S3D_ClearColor(renderer, BLACK);
+		S3D_DrawTriangleWireframes(renderer, positions[0], positions[1], positions[2], RED);
+	}
+
+private:
+	std::vector<Vector3> positions;
+};

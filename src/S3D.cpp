@@ -3,6 +3,8 @@
 #include <raymath.h>
 #include <raygui.h>
 
+#include <external/par_shapes.h>
+
 #include <vector>
 #include <cassert>
 
@@ -26,7 +28,16 @@ struct S3D_Renderer
 	//Image depth_buffer;
 };
 
+struct S3D_Mesh
+{
+	std::vector<Vector3> positions;
+	std::vector<Vector3> normals;
+	std::vector<Vector2> tcoords;
+	std::vector<uint16_t> indices;
+};
+
 #include "S3D_Math.cpp"
+#include "S3D_Mesh.cpp"
 #include "S3D_Raster.cpp"
 #include "S3D_RasterLines.cpp"
 #include "S3D_RasterShapes.cpp"

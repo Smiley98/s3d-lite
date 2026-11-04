@@ -247,10 +247,10 @@ public:
 
 		for (size_t i = 0; i < indices.size(); i += 3)
 		{
-			Vector3 v0 = positions[indices[i + 0]] * mvp;
-			Vector3 v1 = positions[indices[i + 1]] * mvp;
-			Vector3 v2 = positions[indices[i + 2]] * mvp;
-			S3D_DrawTriangleWireframes(renderer, v0, v1, v2, RED);
+			Vector3 p0 = positions[indices[i + 0]] * mvp;
+			Vector3 p1 = positions[indices[i + 1]] * mvp;
+			Vector3 p2 = positions[indices[i + 2]] * mvp;
+			S3D_DrawTriangleWireframes(renderer, p0, p1, p2, RED);
 		}
 	}
 
@@ -297,10 +297,10 @@ public:
 
 		for (size_t i = 0; i < indices.size(); i += 3)
 		{
-			Vector3 v0 = MatrixPerspectiveDivide(positions[indices[i + 0]], mvp);
-			Vector3 v1 = MatrixPerspectiveDivide(positions[indices[i + 1]], mvp);
-			Vector3 v2 = MatrixPerspectiveDivide(positions[indices[i + 2]], mvp);
-			S3D_DrawTriangleWireframes(renderer, v0, v1, v2, RED);
+			Vector3 p0 = MatrixPerspectiveDivide(positions[indices[i + 0]], mvp);
+			Vector3 p1 = MatrixPerspectiveDivide(positions[indices[i + 1]], mvp);
+			Vector3 p2 = MatrixPerspectiveDivide(positions[indices[i + 2]], mvp);
+			S3D_DrawTriangleWireframes(renderer, p0, p1, p2, RED);
 		}
 	}
 
@@ -309,5 +309,40 @@ private:
 	std::vector<uint16_t> indices;
 };
 
-// 11 Mesh (add par_shapes and fast_obj)
-// raylib mesh is nothing but float* and does GL stuff so not the best for teaching
+// Wireframe mesh
+class Demo11 : public Demo
+{
+public:
+	void Load(S3D_Renderer* renderer) final
+	{
+		// Show plane to illustrate similar vertices, then show sphere for wow-factor!
+		//S3D_LoadMeshPlane(&mesh);
+		S3D_LoadMeshSphere(&mesh);
+	}
+
+	void Unload(S3D_Renderer* renderer) final
+	{
+		S3D_UnloadMesh(&mesh);
+	}
+
+	void Update(S3D_Renderer* renderer) final
+	{
+		S3D_ClearColor(renderer, BLACK);
+
+		Matrix world = MatrixScale(5.0f, 5.0f, 5.0f) * MatrixRotateY(GetTime() * 100.0f * DEG2RAD) * MatrixRotateZ(GetTime() * 100.0f * DEG2RAD);
+		Matrix view = MatrixLookAt(Vector3UnitZ * 10.0f, Vector3Zeros, Vector3UnitY);
+		Matrix proj = MatrixPerspective(75.0f * DEG2RAD, 1.0f, 0.01f, 100.0f);
+		Matrix mvp = world * view * proj;
+
+		for (size_t i = 0; i < mesh.indices.size(); i += 3)
+		{
+			Vector3 p0 = MatrixPerspectiveDivide(mesh.positions[mesh.indices[i + 0]], mvp);
+			Vector3 p1 = MatrixPerspectiveDivide(mesh.positions[mesh.indices[i + 1]], mvp);
+			Vector3 p2 = MatrixPerspectiveDivide(mesh.positions[mesh.indices[i + 2]], mvp);
+			S3D_DrawTriangleWireframes(renderer, p0, p1, p2, RED);
+		}
+	}
+
+private:
+	S3D_Mesh mesh;
+};

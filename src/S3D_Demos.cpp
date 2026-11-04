@@ -337,16 +337,13 @@ public:
 		Matrix proj = MatrixPerspective(75.0f * DEG2RAD, 1.0f, 0.01f, 100.0f);
 		Matrix mvp = world * view * proj;
 
-		for (size_t i = 0; i < mesh.indices.size(); i += 3)
-		{
-			Vector3 p0 = MatrixPerspectiveDivide(mesh.positions[mesh.indices[i + 0]], mvp);
-			Vector3 p1 = MatrixPerspectiveDivide(mesh.positions[mesh.indices[i + 1]], mvp);
-			Vector3 p2 = MatrixPerspectiveDivide(mesh.positions[mesh.indices[i + 2]], mvp);
-			Color c0 = colors[mesh.indices[i + 0]];
-			Color c1 = colors[mesh.indices[i + 1]];
-			Color c2 = colors[mesh.indices[i + 2]];
-			S3D_DrawTriangleWireframes(renderer, p0, p1, p2, c0, c1, c2);
-		}
+		static bool use_color_buffer = false;
+		if (IsKeyPressed(KEY_C)) use_color_buffer = !use_color_buffer;
+
+		if (use_color_buffer)
+			S3D_DrawMeshWireframesColor(renderer, mesh, mvp, colors);
+		else
+			S3D_DrawMeshWireframes(renderer, mesh, mvp, RED);
 	}
 
 private:
@@ -358,17 +355,7 @@ private:
 class Demo12 : public Demo
 {
 public:
-	void DrawPlanet(S3D_Renderer* renderer, Matrix world, Color color)
-	{
-		Matrix mvp = world * view * proj;
-		for (size_t i = 0; i < sphere.indices.size(); i += 3)
-		{
-			Vector3 p0 = MatrixPerspectiveDivide(sphere.positions[sphere.indices[i + 0]], mvp);
-			Vector3 p1 = MatrixPerspectiveDivide(sphere.positions[sphere.indices[i + 1]], mvp);
-			Vector3 p2 = MatrixPerspectiveDivide(sphere.positions[sphere.indices[i + 2]], mvp);
-			S3D_DrawTriangleWireframes(renderer, p0, p1, p2, color);
-		}
-	}
+	void DrawPlanet(S3D_Renderer* renderer, Matrix world, Color color);
 
 	void Load(S3D_Renderer* renderer) final
 	{
@@ -395,3 +382,9 @@ private:
 
 	S3D_Mesh sphere;
 };
+
+void Demo12::DrawPlanet(S3D_Renderer* renderer, Matrix world, Color color)
+{
+	Matrix mvp = world * view * proj;
+	S3D_DrawMeshWireframes(renderer, sphere, mvp, color);
+}

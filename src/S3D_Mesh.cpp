@@ -12,6 +12,17 @@ static void S3D_LoadMeshPar(S3D_Mesh* mesh, par_shapes_mesh* par)
 	memcpy(mesh->tcoords.data(), par->tcoords, sizeof(Vector2) * par->npoints);
 }
 
+// Call if I integrate .obj file loading. Current renderer requires all meshes have an index buffer (par_mesh == optimal vertices, obj_mesh == triangulated vertices)
+// Consider inlining this function to avoid namespace pollution, although the correct way to do this would be not making a unity build (see above function) xD
+static void S3D_GenMeshIndices(S3D_Mesh* mesh)
+{
+	assert(mesh->indices.empty());
+	assert(!mesh->positions.empty());
+	mesh->indices.resize(mesh->positions.size());
+	for (size_t i = 0; i < mesh->indices.size(); i++)
+		mesh->indices[i] = i;
+}
+
 void S3D_LoadMeshPlane(S3D_Mesh* mesh)
 {
 	par_shapes_mesh* par = par_shapes_create_plane(1, 1);

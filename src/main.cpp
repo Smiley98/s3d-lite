@@ -10,6 +10,7 @@ enum DemoType
 	DEMO_06_SHAPES_TEST,
 	DEMO_07_WIREFRAMES,
 	DEMO_08_WIREFRAMES_INDEXED,
+	DEMO_09_WIREFRAMES_INDEXED_MVP,
 	DEMO_TYPE_COUNT
 };
 
@@ -56,7 +57,10 @@ int main()
 
 void AppInit(App* app)
 {
+	SetConfigFlags(FLAG_VSYNC_HINT | FLAG_WINDOW_HIGHDPI);
 	InitWindow(768, 768, "s3d-lite");
+	SetTargetFPS(GetMonitorRefreshRate(GetCurrentMonitor()));
+	//SetTargetFPS(60);
 
 	{
 		S3D_Renderer& renderer = app->renderer;
@@ -77,6 +81,7 @@ void AppInit(App* app)
 		demos[DEMO_06_SHAPES_TEST] = new Demo6;
 		demos[DEMO_07_WIREFRAMES] = new Demo7;
 		demos[DEMO_08_WIREFRAMES_INDEXED] = new Demo8;
+		demos[DEMO_09_WIREFRAMES_INDEXED_MVP] = new Demo9;
 	}
 
 	app->demo_index = DEMO_TYPE_COUNT - 1;
@@ -147,7 +152,8 @@ const char* GetDemoNames()
 		"05: Screen vs NDC vs Projection;"
 		"06: Rasterized Shapes Test;"
 		"07: Wireframes;"
-		"08: Wireframes Indexed";
+		"08: Wireframes Indexed;"
+		"09: Wireframes Indexed MVP";
 	
 	return demo_names;
 }

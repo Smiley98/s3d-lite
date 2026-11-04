@@ -195,12 +195,13 @@ public:
 	void Update(S3D_Renderer* renderer) final
 	{
 		S3D_ClearColor(renderer, BLACK);
+		Matrix m = MatrixRotateY(GetTime() * 100.0f * DEG2RAD);
 
 		for (size_t i = 0; i < indices.size(); i += 3)
 		{
-			Vector3 v0 = positions[indices[i + 0]];
-			Vector3 v1 = positions[indices[i + 1]];
-			Vector3 v2 = positions[indices[i + 2]];
+			Vector3 v0 = positions[indices[i + 0]] * m;
+			Vector3 v1 = positions[indices[i + 1]] * m;
+			Vector3 v2 = positions[indices[i + 2]] * m;
 			S3D_DrawTriangleWireframes(renderer, v0, v1, v2, RED);
 		}
 	}
@@ -209,3 +210,56 @@ private:
 	std::vector<Vector3> positions;
 	std::vector<uint16_t> indices;
 };
+
+// Wireframes indexed MVP
+class Demo9 : public Demo
+{
+public:
+	void Load(S3D_Renderer* renderer) final
+	{
+		positions.resize(4);
+		positions[0] = { 0.75f,  -0.75f, 0.0f }; // bottom-right
+		positions[1] = { 0.75f,   0.75f, 0.0f }; // top-right
+		positions[2] = { -0.75f,  0.75f, 0.0f }; // top-left
+		positions[3] = { -0.75f, -0.75f, 0.0f }; // bottom-left
+
+		indices.resize(6);
+		indices[0] = 0;
+		indices[1] = 1;
+		indices[2] = 2;
+		indices[3] = 2;
+		indices[4] = 3;
+		indices[5] = 0;
+	}
+
+	void Unload(S3D_Renderer* renderer) final
+	{
+		indices.clear();
+		positions.clear();
+	}
+
+	void Update(S3D_Renderer* renderer) final
+	{
+		S3D_ClearColor(renderer, BLACK);
+
+		Matrix world = MatrixScale(5.0f, 5.0f, 1.0f) * MatrixRotateY(GetTime() * 100.0f * DEG2RAD) * MatrixTranslate(5.0f * sinf(GetTime()), 0.0f, 0.0f);
+		Matrix view = MatrixIdentity();
+		Matrix proj = MatrixOrtho(-10.0f, 10.0f, -10.0f, 10.0f, 0.01f, 100.0f);
+		Matrix mvp = world * view * proj;
+
+		for (size_t i = 0; i < indices.size(); i += 3)
+		{
+			Vector3 v0 = positions[indices[i + 0]] * mvp;
+			Vector3 v1 = positions[indices[i + 1]] * mvp;
+			Vector3 v2 = positions[indices[i + 2]] * mvp;
+			S3D_DrawTriangleWireframes(renderer, v0, v1, v2, RED);
+		}
+	}
+
+private:
+	std::vector<Vector3> positions;
+	std::vector<uint16_t> indices;
+};
+
+// 10 Wireframes MVP
+// 11 Mesh (add par_shapes, consider adding fast_obj or using raylib to convert from Mesh to S3D_Mesh)

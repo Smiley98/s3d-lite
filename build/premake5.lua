@@ -15,7 +15,7 @@ newoption
         { "openges3", "OpenGL ES3"},
         { "software", "OpenGL 1.1 Software Render"}
     },
-    default = "opengl33"
+    default = "opengl43"
 }
 
 newoption
@@ -47,12 +47,13 @@ newaction {
     trigger = "clean",
     description = "Remove generated project files",
     execute = function()
+        os.rmdir("../bin")
+        os.rmdir("../obj")
         os.rmdir("../.vs")
         os.remove("../*.sln")
         os.remove("../*.vcxproj")
-        os.remove("../*.vcxproj.filters")
         os.remove("../*.vcxproj.user")
-        os.rmdir("../obj")
+        os.remove("../*.vcxproj.filters")
     end
 }
 

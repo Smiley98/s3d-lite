@@ -55,7 +55,7 @@ public:
 	{
 		Vector2i mouse = S3D_GetMousePosition(renderer);
 		S3D_ClearColor(renderer, BLACK);
-		S3D_DrawLine(renderer, renderer->width / 2, renderer->height / 2, mouse.x, mouse.y, ORANGE);
+		S3D_DrawLine(renderer, renderer->width / 2, renderer->height / 2, mouse.x, mouse.y, ORANGE, RED);
 	}
 };
 
@@ -76,7 +76,7 @@ public:
 		Vector2i b_screen = S3D_NDCToScreen(renderer, b_clip);
 
 		S3D_ClearColor(renderer, BLACK);
-		S3D_DrawLine(renderer, a_screen.x, a_screen.y, b_screen.x, b_screen.y, ORANGE);
+		S3D_DrawLine(renderer, a_screen.x, a_screen.y, b_screen.x, b_screen.y, ORANGE, RED);
 	}
 };
 
@@ -89,7 +89,7 @@ public:
 		Vector2i mouse_screen = S3D_GetMousePosition(renderer);
 
 		S3D_ClearColor(renderer, BLACK);
-		S3D_DrawLine(renderer, 384, 384, mouse_screen.x, mouse_screen.y, ORANGE);
+		S3D_DrawLine(renderer, 384, 384, mouse_screen.x, mouse_screen.y, ORANGE, RED);
 	}
 
 	void Draw(S3D_Renderer* renderer) final
@@ -126,7 +126,7 @@ public:
 		
 		S3D_DrawRectangle(renderer, center_rec, ORANGE);
 		S3D_DrawRectangleLines(renderer, center_rec, RED);
-		S3D_DrawLine(renderer, renderer->width / 2, renderer->height / 2, mouse.x, mouse.y, GOLD);
+		S3D_DrawLine(renderer, renderer->width / 2, renderer->height / 2, mouse.x, mouse.y, ORANGE, RED);
 		
 		int radius = 5;
 		if (S3D_CheckScreenContainsCircle(renderer, mouse.x, mouse.y, radius))
@@ -157,7 +157,7 @@ public:
 	void Update(S3D_Renderer* renderer) final
 	{
 		S3D_ClearColor(renderer, BLACK);
-		S3D_DrawTriangleWireframes(renderer, positions[0], positions[1], positions[2], RED);
+		S3D_DrawTriangleWireframes(renderer, positions[0], positions[1], positions[2], RED, RED);
 	}
 
 private:
@@ -200,7 +200,7 @@ public:
 			Vector3 v0 = positions[indices[i + 0]];
 			Vector3 v1 = positions[indices[i + 1]];
 			Vector3 v2 = positions[indices[i + 2]];
-			S3D_DrawTriangleWireframes(renderer, v0, v1, v2, RED);
+			S3D_DrawTriangleWireframes(renderer, v0, v1, v2, RED, RED);
 		}
 	}
 
@@ -250,7 +250,7 @@ public:
 			Vector3 p0 = positions[indices[i + 0]] * mvp;
 			Vector3 p1 = positions[indices[i + 1]] * mvp;
 			Vector3 p2 = positions[indices[i + 2]] * mvp;
-			S3D_DrawTriangleWireframes(renderer, p0, p1, p2, RED);
+			S3D_DrawTriangleWireframes(renderer, p0, p1, p2, RED, RED);
 		}
 	}
 
@@ -300,7 +300,7 @@ public:
 			Vector3 p0 = MatrixPerspectiveDivide(positions[indices[i + 0]], mvp);
 			Vector3 p1 = MatrixPerspectiveDivide(positions[indices[i + 1]], mvp);
 			Vector3 p2 = MatrixPerspectiveDivide(positions[indices[i + 2]], mvp);
-			S3D_DrawTriangleWireframes(renderer, p0, p1, p2, RED);
+			S3D_DrawTriangleWireframes(renderer, p0, p1, p2, RED, RED);
 		}
 	}
 
@@ -318,6 +318,9 @@ public:
 		// Show plane to illustrate similar vertices, then show sphere for wow-factor!
 		//S3D_LoadMeshPlane(&mesh);
 		S3D_LoadMeshSphere(&mesh);
+		colors.resize(mesh.indices.size());
+		for (size_t i = 0; i < colors.size(); i++)
+			colors[i] = ColorRandomRGB();
 	}
 
 	void Unload(S3D_Renderer* renderer) final
@@ -339,10 +342,11 @@ public:
 			Vector3 p0 = MatrixPerspectiveDivide(mesh.positions[mesh.indices[i + 0]], mvp);
 			Vector3 p1 = MatrixPerspectiveDivide(mesh.positions[mesh.indices[i + 1]], mvp);
 			Vector3 p2 = MatrixPerspectiveDivide(mesh.positions[mesh.indices[i + 2]], mvp);
-			S3D_DrawTriangleWireframes(renderer, p0, p1, p2, RED);
+			S3D_DrawTriangleWireframes(renderer, p0, p1, p2, RED, RED);
 		}
 	}
 
 private:
 	S3D_Mesh mesh;
+	std::vector<Color> colors;
 };

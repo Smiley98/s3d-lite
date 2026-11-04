@@ -29,7 +29,7 @@ void S3D_DrawLineY(S3D_Renderer* renderer, int col, int y0, int y1, Color color)
 		S3D_SetPixel(renderer, col, y0 + i, color);
 }
 
-void S3D_DrawLine(S3D_Renderer* renderer, int x0, int y0, int x1, int y1, Color color)
+void S3D_DrawLine(S3D_Renderer* renderer, int x0, int y0, int x1, int y1, Color color0, Color color1)
 {
 	int dx = x1 - x0;
 	int dy = y1 - y0;
@@ -39,13 +39,12 @@ void S3D_DrawLine(S3D_Renderer* renderer, int x0, int y0, int x1, int y1, Color 
 	bounds.min.y = y0 < y1 ? y0 : y1;
 	bounds.max.x = bounds.min.x + abs(dx);
 	bounds.max.y = bounds.min.y + abs(dy);
-	//assert(S3D_CheckScreenContainsRec(renderer, bounds));
 	if (!S3D_CheckScreenContainsRec(renderer, bounds)) return;
 
 	int steps = abs(dx) > abs(dy) ? abs(dx) : abs(dy);
 	if (steps == 0)
 	{
-		S3D_SetPixel(renderer, x0, y0, color);
+		S3D_SetPixel(renderer, x0, y0, color0);
 		return;
 	}
 
@@ -57,6 +56,9 @@ void S3D_DrawLine(S3D_Renderer* renderer, int x0, int y0, int x1, int y1, Color 
 
 	for (int i = 0; i <= steps; i++)
 	{
+		float t = (float)i / (float)steps;
+		Color color = ColorLerp(color0, color1, t);
+
 		S3D_SetPixel(renderer, (int)x, (int)y, color);
 		x += x_step;
 		y += y_step;

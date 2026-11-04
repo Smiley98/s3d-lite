@@ -60,3 +60,23 @@ inline Vector3 MatrixPerspectiveDivide(Vector3 v, Matrix mvp)
 	vp /= vp.w;
 	return { vp.x, vp.y, vp.z };
 }
+
+inline Color ColorRandomRGB()
+{
+	Color color;
+	color.r = (unsigned char)GetRandomValue(0, 255);
+	color.g = (unsigned char)GetRandomValue(0, 255);
+	color.b = (unsigned char)GetRandomValue(0, 255);
+	color.a = 255;
+	return color;
+}
+
+inline Color ColorRandomRGBA()
+{
+	Color color;
+	color.r = (unsigned char)GetRandomValue(0, 255);
+	color.g = (unsigned char)GetRandomValue(0, 255);
+	color.b = (unsigned char)GetRandomValue(0, 255);
+	color.a = (unsigned char)GetRandomValue(0, 255);
+	return color;
+}

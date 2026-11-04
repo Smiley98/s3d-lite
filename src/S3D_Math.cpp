@@ -52,3 +52,11 @@ inline bool S3D_CheckScreenContainsCircle(S3D_Renderer* renderer, int cx, int cy
 	bool result = S3D_CheckScreenContainsRec(renderer, rec);
 	return result;
 }
+
+inline Vector3 MatrixPerspectiveDivide(Vector3 v, Matrix mvp)
+{
+	Vector4 vp = { v.x, v.y, v.z, 1.0f };
+	vp *= mvp;
+	vp /= vp.w;
+	return { vp.x, vp.y, vp.z };
+}

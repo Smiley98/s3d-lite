@@ -1,5 +1,5 @@
 
-inline Vector2i S3D_NDCToScreen(S3D_Renderer* renderer, Vector2 ndc)
+inline Vector2i S3D_NDCToScreen(S3D_Renderer* renderer, Vector3 ndc)
 {
 	Vector2i screen;
 	screen.x = int((ndc.x + 1.0f) * 0.5f * ((float)renderer->width  - 1.0f));
@@ -7,18 +7,9 @@ inline Vector2i S3D_NDCToScreen(S3D_Renderer* renderer, Vector2 ndc)
 	return screen;
 }
 
-// Doesn't change behaviour compared to the above function (no performance difference, and no impact on "laggy" looking wireframes animation)
-//inline Vector2 S3D_NDCToScreen2(S3D_Renderer* renderer, Vector3 ndc)
-//{
-//	Vector2 screen;
-//	screen.x = (ndc.x + 1.0f) * 0.5f * ((float)renderer->width  - 1.0f);
-//	screen.y = (ndc.y + 1.0f) * 0.5f * ((float)renderer->height - 1.0f);
-//	return screen;
-//}
-
-inline Vector2 S3D_ScreenToNDC(S3D_Renderer* renderer, Vector2i screen)
+inline Vector3 S3D_ScreenToNDC(S3D_Renderer* renderer, Vector2i screen)
 {
-	Vector2 ndc;
+	Vector3 ndc = Vector3Zeros;
 	ndc.x = (screen.x / (((float)renderer->width  - 1.0f) * 0.5f)) - 1.0f;
 	ndc.y = (screen.y / (((float)renderer->height - 1.0f) * 0.5f)) - 1.0f;
 	return ndc;

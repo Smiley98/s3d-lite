@@ -38,8 +38,7 @@ public:
 		{
 			for (int x = 0; x < renderer->width; x++)
 			{
-				Vector2 ndc = S3D_ScreenToNDC(renderer, { x, y });
-				float d = Vector2Length(ndc);
+				float d = Vector3Length(S3D_ScreenToNDC(renderer, { x, y }));
 				Color color = ColorFromNormalized({ d, d, d, 1.0f });
 
 				S3D_SetPixel(renderer, x, y, color);
@@ -73,8 +72,8 @@ public:
 		Vector3 a_clip = a * proj;
 		Vector3 b_clip = b * proj;
 
-		Vector2i a_screen = S3D_NDCToScreen(renderer, { a_clip.x, a_clip.y });
-		Vector2i b_screen = S3D_NDCToScreen(renderer, { b_clip.x, b_clip.y });
+		Vector2i a_screen = S3D_NDCToScreen(renderer, a_clip);
+		Vector2i b_screen = S3D_NDCToScreen(renderer, b_clip);
 
 		S3D_ClearColor(renderer, BLACK);
 		S3D_DrawLine(renderer, a_screen.x, a_screen.y, b_screen.x, b_screen.y, ORANGE);
@@ -96,9 +95,9 @@ public:
 	void Draw(S3D_Renderer* renderer) final
 	{
 		Vector2 mouse_screen = GetMousePosition();
-		Vector2 mouse_ndc = S3D_ScreenToNDC(renderer, S3D_GetMousePosition(renderer));
+		Vector3 mouse_ndc = S3D_ScreenToNDC(renderer, S3D_GetMousePosition(renderer));
 		Matrix proj = MatrixOrtho(-500.0f, 500.0f, -500.0f, 500.0f, -1.0f, 1.0f);
-		Vector2 mouse_clip = mouse_ndc * MatrixInvert(proj);
+		Vector3 mouse_clip = mouse_ndc * MatrixInvert(proj);
 		
 		DrawText(TextFormat("Screen space: %f %f", mouse_screen.x, mouse_screen.y), 10, 10, 20, RED);
 		DrawText(TextFormat("Clip space: %f %f", mouse_ndc.x, mouse_ndc.y), 10, 40, 20, ORANGE);
@@ -195,13 +194,12 @@ public:
 	void Update(S3D_Renderer* renderer) final
 	{
 		S3D_ClearColor(renderer, BLACK);
-		Matrix m = MatrixRotateY(GetTime() * 100.0f * DEG2RAD);
 
 		for (size_t i = 0; i < indices.size(); i += 3)
 		{
-			Vector3 v0 = positions[indices[i + 0]] * m;
-			Vector3 v1 = positions[indices[i + 1]] * m;
-			Vector3 v2 = positions[indices[i + 2]] * m;
+			Vector3 v0 = positions[indices[i + 0]];
+			Vector3 v1 = positions[indices[i + 1]];
+			Vector3 v2 = positions[indices[i + 2]];
 			S3D_DrawTriangleWireframes(renderer, v0, v1, v2, RED);
 		}
 	}
@@ -243,7 +241,7 @@ public:
 		S3D_ClearColor(renderer, BLACK);
 
 		Matrix world = MatrixScale(5.0f, 5.0f, 1.0f) * MatrixRotateY(GetTime() * 100.0f * DEG2RAD) * MatrixTranslate(5.0f * sinf(GetTime()), 0.0f, 0.0f);
-		Matrix view = MatrixIdentity();
+		Matrix view = MatrixLookAt(Vector3UnitZ * 5.0f, Vector3Zeros, Vector3UnitY);
 		Matrix proj = MatrixOrtho(-10.0f, 10.0f, -10.0f, 10.0f, 0.01f, 100.0f);
 		Matrix mvp = world * view * proj;
 

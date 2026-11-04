@@ -29,7 +29,7 @@ void S3D_DrawLineY(S3D_Renderer* renderer, int col, int y0, int y1, Color color)
 		S3D_SetPixel(renderer, col, y0 + i, color);
 }
 
-void S3D_DrawLine(S3D_Renderer* renderer, int x0, int y0, int x1, int y1, Color color0, Color color1)
+void S3D_DrawLine(S3D_Renderer* renderer, int x0, int y0, int x1, int y1, Color color0, Color color1 = BLANK)
 {
 	int dx = x1 - x0;
 	int dy = y1 - y0;
@@ -54,6 +54,7 @@ void S3D_DrawLine(S3D_Renderer* renderer, int x0, int y0, int x1, int y1, Color 
 	float x = (float)x0;
 	float y = (float)y0;
 
+	color1 = ColorIsEqual(color1, BLANK) ? color0 : color1;
 	for (int i = 0; i <= steps; i++)
 	{
 		float t = (float)i / (float)steps;

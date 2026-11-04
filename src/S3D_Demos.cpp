@@ -157,7 +157,7 @@ public:
 	void Update(S3D_Renderer* renderer) final
 	{
 		S3D_ClearColor(renderer, BLACK);
-		S3D_DrawTriangleWireframes(renderer, positions[0], positions[1], positions[2], RED, RED);
+		S3D_DrawTriangleWireframes(renderer, positions[0], positions[1], positions[2], RED);
 	}
 
 private:
@@ -200,7 +200,7 @@ public:
 			Vector3 v0 = positions[indices[i + 0]];
 			Vector3 v1 = positions[indices[i + 1]];
 			Vector3 v2 = positions[indices[i + 2]];
-			S3D_DrawTriangleWireframes(renderer, v0, v1, v2, RED, RED);
+			S3D_DrawTriangleWireframes(renderer, v0, v1, v2, RED);
 		}
 	}
 
@@ -250,7 +250,7 @@ public:
 			Vector3 p0 = positions[indices[i + 0]] * mvp;
 			Vector3 p1 = positions[indices[i + 1]] * mvp;
 			Vector3 p2 = positions[indices[i + 2]] * mvp;
-			S3D_DrawTriangleWireframes(renderer, p0, p1, p2, RED, RED);
+			S3D_DrawTriangleWireframes(renderer, p0, p1, p2, RED);
 		}
 	}
 
@@ -300,7 +300,7 @@ public:
 			Vector3 p0 = MatrixPerspectiveDivide(positions[indices[i + 0]], mvp);
 			Vector3 p1 = MatrixPerspectiveDivide(positions[indices[i + 1]], mvp);
 			Vector3 p2 = MatrixPerspectiveDivide(positions[indices[i + 2]], mvp);
-			S3D_DrawTriangleWireframes(renderer, p0, p1, p2, RED, RED);
+			S3D_DrawTriangleWireframes(renderer, p0, p1, p2, RED);
 		}
 	}
 
@@ -318,7 +318,7 @@ public:
 		// Show plane to illustrate similar vertices, then show sphere for wow-factor!
 		//S3D_LoadMeshPlane(&mesh);
 		S3D_LoadMeshSphere(&mesh);
-		colors.resize(mesh.indices.size());
+		colors.resize(mesh.positions.size());
 		for (size_t i = 0; i < colors.size(); i++)
 			colors[i] = ColorRandomRGB();
 	}
@@ -342,7 +342,10 @@ public:
 			Vector3 p0 = MatrixPerspectiveDivide(mesh.positions[mesh.indices[i + 0]], mvp);
 			Vector3 p1 = MatrixPerspectiveDivide(mesh.positions[mesh.indices[i + 1]], mvp);
 			Vector3 p2 = MatrixPerspectiveDivide(mesh.positions[mesh.indices[i + 2]], mvp);
-			S3D_DrawTriangleWireframes(renderer, p0, p1, p2, RED, RED);
+			Color c0 = colors[mesh.indices[i + 0]];
+			Color c1 = colors[mesh.indices[i + 1]];
+			Color c2 = colors[mesh.indices[i + 2]];
+			S3D_DrawTriangleWireframes(renderer, p0, p1, p2, c0, c1, c2);
 		}
 	}
 

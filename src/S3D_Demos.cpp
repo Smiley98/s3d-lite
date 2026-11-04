@@ -353,3 +353,45 @@ private:
 	S3D_Mesh mesh;
 	std::vector<Color> colors;
 };
+
+// Solar system
+class Demo12 : public Demo
+{
+public:
+	void DrawPlanet(S3D_Renderer* renderer, Matrix world, Color color)
+	{
+		Matrix mvp = world * view * proj;
+		for (size_t i = 0; i < sphere.indices.size(); i += 3)
+		{
+			Vector3 p0 = MatrixPerspectiveDivide(sphere.positions[sphere.indices[i + 0]], mvp);
+			Vector3 p1 = MatrixPerspectiveDivide(sphere.positions[sphere.indices[i + 1]], mvp);
+			Vector3 p2 = MatrixPerspectiveDivide(sphere.positions[sphere.indices[i + 2]], mvp);
+			S3D_DrawTriangleWireframes(renderer, p0, p1, p2, color);
+		}
+	}
+
+	void Load(S3D_Renderer* renderer) final
+	{
+		S3D_LoadMeshSphere(&sphere);
+		view = MatrixLookAt(Vector3UnitZ * 10.0f, Vector3Zeros, Vector3UnitY);
+		proj = MatrixPerspective(75.0f * DEG2RAD, 1.0f, 0.01f, 100.0f);
+	}
+
+	void Unload(S3D_Renderer* renderer) final
+	{
+		S3D_UnloadMesh(&sphere);
+	}
+
+	void Update(S3D_Renderer* renderer) final
+	{
+		S3D_ClearColor(renderer, BLACK);
+		Matrix world = MatrixScale(5.0f, 5.0f, 5.0f) * MatrixRotateY(GetTime() * 100.0f * DEG2RAD) * MatrixRotateZ(GetTime() * 100.0f * DEG2RAD);
+		DrawPlanet(renderer, world, YELLOW);
+	}
+
+private:
+	Matrix view;
+	Matrix proj;
+
+	S3D_Mesh sphere;
+};

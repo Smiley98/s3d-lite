@@ -37,8 +37,19 @@ struct S3D_Mesh
 	std::vector<uint16_t> indices;
 };
 
+struct S3D_Camera
+{
+	Vector3 position;
+	float yaw;
+	float pitch;
+
+	float speed_linear;
+	float speed_angular;
+};
+
 #include "S3D_Math.cpp"
 #include "S3D_Mesh.cpp"
+#include "S3D_Camera.cpp"
 #include "S3D_Raster.cpp"
 #include "S3D_RasterLines.cpp"
 #include "S3D_RasterShapes.cpp"

@@ -37,3 +37,37 @@ void S3D_DrawMeshWireframesColor(S3D_Renderer* renderer, const S3D_Mesh& mesh, M
 		S3D_DrawTriangleWireframes(renderer, p0, p1, p2, c0, c1, c2);
 	}
 }
+
+struct S3D_Vertex
+{
+	Vector3 position;
+	Vector3 normal;
+	Vector2 tcoord;
+
+	Vector3 ndc;
+	Vector3 screen;
+};
+
+struct S3D_Face
+{
+	S3D_Vertex vertices[3];
+};
+
+// TODO -- Separate between vertex input and vertex output.
+// Form vector of faces from vertex input first, then evaluate vertex shader on array
+// (That way students can separate vertex sampling from the vertex shader)
+using S3D_VertexShader = void(*)(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData uniform, S3D_Vertex* vertex);
+
+void S3D_DrawMesh(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData uniform, S3D_VertexShader vertex_shader)
+{	
+	std::vector<S3D_Face> faces;
+	faces.resize(mesh.indices.size() / 3);
+
+	for (size_t i = 0; i < mesh.indices.size(); i += 3)
+	{
+		S3D_Face face{};
+		face.vertices[0].position = mesh.positions[mesh.indices[i + 0]];
+		face.vertices[1].position = mesh.positions[mesh.indices[i + 1]];
+		face.vertices[2].position = mesh.positions[mesh.indices[i + 2]];
+	}
+}

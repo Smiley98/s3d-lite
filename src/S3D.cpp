@@ -59,6 +59,13 @@ struct S3D_Camera
 	double near, far;
 };
 
+struct S3D_UniformData
+{
+	Matrix world;
+	Matrix normal;
+	Matrix mvp;
+};
+
 #include "S3D_Math.cpp"
 #include "S3D_Mesh.cpp"
 #include "S3D_Camera.cpp"

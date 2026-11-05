@@ -422,14 +422,14 @@ public:
 		planets[8].position = Vector3UnitX * 80.0f;
 		planets[8].color = ColorFromNormalized({ 0.21f, 0.028f, 0.79f, 1.0f });
 
-		S3D_LoadMeshSphere(&sphere);
+		S3D_LoadMeshSphere(&mesh);
 		S3D_CameraLookAt(&camera, { 75.0f, 60.0f, 45.0f }, Vector3Zeros, Vector3UnitY);
 		S3D_CameraPerspective(&camera, 90.0f, renderer->width / (double)renderer->height, 0.01, 1000.0);
 	}
 
 	void Unload(S3D_Renderer* renderer) final
 	{
-		S3D_UnloadMesh(&sphere);
+		S3D_UnloadMesh(&mesh);
 	}
 
 	void Update(S3D_Renderer* renderer) final
@@ -437,6 +437,8 @@ public:
 		S3D_ClearColor(renderer, BLACK);
 		S3D_CameraUpdate(&camera, 50.0f, 50.0f);
 
+		Matrix view = S3D_CameraViewMatrix(camera);
+		Matrix proj = S3D_CameraProjMatrix(camera);
 		for (const Planet& planet : planets)
 		{
 			Matrix mat_scale = MatrixScale(planet.radius, planet.radius, planet.radius);
@@ -445,12 +447,13 @@ public:
 			Matrix mat_translation = MatrixTranslate(planet.position.x, planet.position.y, planet.position.z);
 
 			Matrix world = mat_scale * mat_rotation * mat_translation * mat_orbit;
-			DrawPlanet(renderer, camera, world, planet.color);
+			Matrix mvp = world * view * proj;
+			S3D_DrawMeshWireframes(renderer, mesh, mvp, planet.color);
 		}
 	}
 
 private:
-	S3D_Mesh sphere;
+	S3D_Mesh mesh;
 	S3D_Camera camera{};
 
 	struct Planet
@@ -465,11 +468,3 @@ private:
 
 	std::array<Planet, 9> planets;
 };
-
-void Demo12::DrawPlanet(S3D_Renderer* renderer, S3D_Camera camera, Matrix world, Color color)
-{
-	Matrix view = S3D_CameraViewMatrix(camera);
-	Matrix proj = S3D_CameraProjMatrix(camera);
-	Matrix mvp = world * view * proj;
-	S3D_DrawMeshWireframes(renderer, sphere, mvp, color);
-}

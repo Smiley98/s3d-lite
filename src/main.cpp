@@ -63,7 +63,6 @@ void AppInit(App* app)
 	SetConfigFlags(FLAG_VSYNC_HINT | FLAG_WINDOW_HIGHDPI);
 	InitWindow(768, 768, "s3d-lite");
 	SetTargetFPS(GetMonitorRefreshRate(GetCurrentMonitor()));
-	//SetTargetFPS(60);
 
 	{
 		S3D_Renderer& renderer = app->renderer;

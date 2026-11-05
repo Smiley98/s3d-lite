@@ -359,9 +359,72 @@ public:
 
 	void Load(S3D_Renderer* renderer) final
 	{
+		// Sun
+		planets[0].radius = 5.0f;
+		planets[0].speed_rotation = 24.0f;
+		planets[0].speed_orbit = 0.0f;
+		planets[0].position = Vector3Zeros;
+		planets[0].color = ColorFromNormalized({ 0.97f, 0.38f, 0.09f, 1.0f });
+
+		// Mercury
+		planets[1].radius = 0.5f;
+		planets[1].speed_rotation = 58.7f;
+		planets[1].speed_orbit = 0.5f;
+		planets[1].position = Vector3UnitX * 10.0f;
+		planets[1].color = ColorFromNormalized({ 0.45f, 0.07f, 0.006f, 1.0f });
+
+		// Venus
+		planets[2].radius = 1.0f;
+		planets[2].speed_rotation = 243.0f;
+		planets[2].speed_orbit = 0.8f;
+		planets[2].position = Vector3UnitX * 20.0f;
+		planets[2].color = ColorFromNormalized({ 0.6f, 0.32f, 0.006f, 1.0f });
+
+		// Earth
+		planets[3].radius = 2.0f;
+		planets[3].speed_rotation = 1.0f;
+		planets[3].speed_orbit = 1.0f;
+		planets[3].position = Vector3UnitX * 30.0f;
+		planets[3].color = ColorFromNormalized({ 0.07f, 0.028f, 0.61f, 1.0f });
+
+		// Mars
+		planets[4].radius = 1.5f;
+		planets[4].speed_rotation = 1.1f;
+		planets[4].speed_orbit = 2.0f;
+		planets[4].position = Vector3UnitX * 40.0f;
+		planets[4].color = ColorFromNormalized({ 0.79f, 0.07f, 0.006f, 1.0f });
+
+		// Jupiter
+		planets[5].radius = 4.0f;
+		planets[5].speed_rotation = 0.4f;
+		planets[5].speed_orbit = 11.0f;
+		planets[5].position = Vector3UnitX * 50.0f;
+		planets[5].color = ColorFromNormalized({ 0.32f, 0.13f, 0.13f, 1.0f });
+
+		// Saturn
+		planets[6].radius = 3.0f;
+		planets[6].speed_rotation = 0.5f;
+		planets[6].speed_orbit = 29.4f;
+		planets[6].position = Vector3UnitX * 60.0f;
+		planets[6].color = ColorFromNormalized({ 0.45f, 0.45f, 0.21f, 1.0f });
+
+		// Uranus
+		planets[7].radius = 3.5f;
+		planets[7].speed_rotation = 0.8f;
+		planets[7].speed_orbit = 84.07f;
+		planets[7].position = Vector3UnitX * 70.0f;
+		planets[7].color = ColorFromNormalized({ 0.13f, 0.13f, 0.32f, 1.0f });
+
+		// Neptune
+		planets[8].radius = 4.0f;
+		planets[8].speed_rotation = 0.9f;
+		planets[8].speed_orbit = 164.81f;
+		planets[8].position = Vector3UnitX * 80.0f;
+		planets[8].color = ColorFromNormalized({ 0.21f, 0.028f, 0.79f, 1.0f });
+
 		S3D_LoadMeshSphere(&sphere);
-		S3D_CameraLookAt(&camera, Vector3UnitZ * 10.0f, Vector3Zeros, Vector3UnitY);
-		S3D_CameraPerspective(&camera, 90.0f, renderer->width / (double)renderer->height, 0.01, 100.0);
+		S3D_CameraLookAt(&camera, { 75.0f, 60.0f, 45.0f }, Vector3Zeros, Vector3UnitY);
+		S3D_CameraPerspective(&camera, 90.0f, renderer->width / (double)renderer->height, 0.01, 1000.0);
 	}
 
 	void Unload(S3D_Renderer* renderer) final
@@ -374,13 +437,33 @@ public:
 		S3D_ClearColor(renderer, BLACK);
 		S3D_CameraUpdate(&camera, 50.0f, 50.0f);
 
-		Matrix world = MatrixScale(5.0f, 5.0f, 5.0f) * MatrixRotateY(GetTime() * 100.0f * DEG2RAD) * MatrixRotateZ(GetTime() * 100.0f * DEG2RAD);
-		DrawPlanet(renderer, camera, world, YELLOW);
+		for (const Planet& planet : planets)
+		{
+			Matrix mat_scale = MatrixScale(planet.radius, planet.radius, planet.radius);
+			Matrix mat_rotation = MatrixRotateY(GetTime() / planet.speed_rotation * 0.5f);
+			Matrix mat_orbit = planet.speed_orbit > 0.0f ? MatrixRotateY(GetTime() / planet.speed_orbit) : MatrixIdentity();
+			Matrix mat_translation = MatrixTranslate(planet.position.x, planet.position.y, planet.position.z);
+
+			Matrix world = mat_scale * mat_rotation * mat_translation * mat_orbit;
+			DrawPlanet(renderer, camera, world, planet.color);
+		}
 	}
 
 private:
 	S3D_Mesh sphere;
 	S3D_Camera camera{};
+
+	struct Planet
+	{
+		Vector3 position;
+		Color color;
+
+		float radius;
+		float speed_rotation;
+		float speed_orbit;
+	};
+
+	std::array<Planet, 9> planets;
 };
 
 void Demo12::DrawPlanet(S3D_Renderer* renderer, S3D_Camera camera, Matrix world, Color color)

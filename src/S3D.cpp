@@ -6,6 +6,7 @@
 #include <external/par_shapes.h>
 #include <external/fast_obj.h>
 
+#include <array>
 #include <vector>
 #include <cassert>
 

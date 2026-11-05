@@ -43,8 +43,19 @@ struct S3D_Camera
 	float yaw;
 	float pitch;
 
-	float speed_linear;
-	float speed_angular;
+	CameraProjection proj;
+	union
+	{
+		struct
+		{
+			double left, right, bottom, top;
+		} ortho;
+		struct
+		{
+			double fov, aspect;
+		} persp;
+	};
+	double near, far;
 };
 
 #include "S3D_Math.cpp"

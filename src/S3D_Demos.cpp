@@ -355,20 +355,13 @@ private:
 class Demo12 : public Demo
 {
 public:
-	void DrawPlanet(S3D_Renderer* renderer, Matrix world, Color color);
+	void DrawPlanet(S3D_Renderer* renderer, S3D_Camera camera, Matrix world, Color color);
 
 	void Load(S3D_Renderer* renderer) final
 	{
 		S3D_LoadMeshSphere(&sphere);
-		//view = MatrixLookAt(Vector3UnitZ * 10.0f, Vector3Zeros, Vector3UnitY);
-		proj = MatrixPerspective(90.0f * DEG2RAD, 1.0f, 0.01f, 100.0f);
-
-		camera.position = Vector3UnitZ * 25.0f;
-		camera.pitch = 0.0f;
-		camera.yaw = 0.0f;
-		camera.speed_linear = 50.0f;
-		camera.speed_angular = 50.0f;
-		DisableCursor();
+		S3D_CameraLookAt(&camera, Vector3UnitZ * 10.0f, Vector3Zeros, Vector3UnitY);
+		S3D_CameraPerspective(&camera, 90.0f, renderer->width / (double)renderer->height, 0.01, 100.0);
 	}
 
 	void Unload(S3D_Renderer* renderer) final
@@ -379,28 +372,21 @@ public:
 	void Update(S3D_Renderer* renderer) final
 	{
 		S3D_ClearColor(renderer, BLACK);
-		S3D_CameraUpdate(&camera);
-		view = S3D_CameraViewMatrix(camera);
+		S3D_CameraUpdate(&camera, 50.0f, 50.0f);
 
 		Matrix world = MatrixScale(5.0f, 5.0f, 5.0f) * MatrixRotateY(GetTime() * 100.0f * DEG2RAD) * MatrixRotateZ(GetTime() * 100.0f * DEG2RAD);
-		DrawPlanet(renderer, world, YELLOW);
-	}
-
-	void Draw(S3D_Renderer* renderer) final
-	{
-		
+		DrawPlanet(renderer, camera, world, YELLOW);
 	}
 
 private:
-	Matrix view;
-	Matrix proj;
-
 	S3D_Mesh sphere;
-	S3D_Camera camera;
+	S3D_Camera camera{};
 };
 
-void Demo12::DrawPlanet(S3D_Renderer* renderer, Matrix world, Color color)
+void Demo12::DrawPlanet(S3D_Renderer* renderer, S3D_Camera camera, Matrix world, Color color)
 {
+	Matrix view = S3D_CameraViewMatrix(camera);
+	Matrix proj = S3D_CameraProjMatrix(camera);
 	Matrix mvp = world * view * proj;
 	S3D_DrawMeshWireframes(renderer, sphere, mvp, color);
 }

@@ -39,6 +39,7 @@ public:
 			for (int x = 0; x < renderer->width; x++)
 			{
 				float d = Vector3Length(S3D_ScreenToNDC(renderer, { x, y }));
+				d = fminf(d, 1.0f); // ColorFromNormalized will overflow unless we clamp!
 				Color color = ColorFromNormalized({ d, d, d, 1.0f });
 
 				S3D_SetPixel(renderer, x, y, color);

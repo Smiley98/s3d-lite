@@ -46,6 +46,7 @@ int main()
 		ImageFlipVertical(&app.renderer.color_buffer);
 
 		BeginDrawing();
+			ClearBackground(BLACK);
 			UpdateTexture(app.framebuffer, app.renderer.color_buffer.data);
 			DrawTexture(app.framebuffer, 0, 0, WHITE);
 			demo->Draw(&app.renderer);

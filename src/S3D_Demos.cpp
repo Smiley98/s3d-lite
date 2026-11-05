@@ -315,9 +315,9 @@ class Demo11 : public Demo
 public:
 	void Load(S3D_Renderer* renderer) final
 	{
-		// Show plane to illustrate similar vertices, then show sphere for wow-factor!
 		//S3D_LoadMeshPlane(&mesh);
-		S3D_LoadMeshSphere(&mesh);
+		//S3D_LoadMeshSphere(&mesh);
+		S3D_LoadMeshObj(&mesh, "./assets/meshes/head.obj");
 		colors.resize(mesh.positions.size());
 		for (size_t i = 0; i < colors.size(); i++)
 			colors[i] = ColorRandomRGB();

@@ -12,17 +12,6 @@ static void S3D_LoadMeshPar(S3D_Mesh* mesh, par_shapes_mesh* par)
 	memcpy(mesh->tcoords.data(), par->tcoords, sizeof(Vector2) * par->npoints);
 }
 
-// Call if I integrate .obj file loading. Current renderer requires all meshes have an index buffer (par_mesh == optimal vertices, obj_mesh == triangulated vertices)
-// Consider inlining this function to avoid namespace pollution, although the correct way to do this would be not making a unity build (see above function) xD
-static void S3D_GenMeshIndices(S3D_Mesh* mesh)
-{
-	assert(mesh->indices.empty());
-	assert(!mesh->positions.empty());
-	mesh->indices.resize(mesh->positions.size());
-	for (size_t i = 0; i < mesh->indices.size(); i++)
-		mesh->indices[i] = i;
-}
-
 void S3D_LoadMeshPlane(S3D_Mesh* mesh)
 {
 	par_shapes_mesh* par = par_shapes_create_plane(1, 1);
@@ -36,6 +25,31 @@ void S3D_LoadMeshSphere(S3D_Mesh* mesh)
 	par_shapes_mesh* par = par_shapes_create_parametric_sphere(8, 8);
 	S3D_LoadMeshPar(mesh, par);
 	par_shapes_free_mesh(par);
+}
+
+void S3D_LoadMeshObj(S3D_Mesh* mesh, const char* path)
+{
+	fastObjMesh* obj = fast_obj_read(path);
+
+	size_t vertex_count = (size_t)obj->index_count;
+	Vector3* positions = (Vector3*)obj->positions;
+	Vector3* normals = (Vector3*)obj->normals;
+	Vector2* tcoords = (Vector2*)obj->texcoords;
+
+	mesh->positions.resize(vertex_count);
+	mesh->normals.resize(vertex_count);
+	mesh->tcoords.resize(vertex_count);
+	mesh->indices.resize(vertex_count);
+	for (size_t i = 0; i < vertex_count; i++)
+	{
+		fastObjIndex index = obj->indices[i];
+		mesh->positions[i] = positions[index.p];
+		mesh->normals[i] = normals[index.n];
+		mesh->tcoords[i] = tcoords[index.t];
+		mesh->indices[i] = i;
+	}
+
+	fast_obj_destroy(obj);
 }
 
 void S3D_UnloadMesh(S3D_Mesh* mesh)

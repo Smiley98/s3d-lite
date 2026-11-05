@@ -63,6 +63,9 @@
 
     #define TINYOBJ_LOADER_C_IMPLEMENTATION
     #include "external/tinyobj_loader_c.h"      // OBJ/MTL file formats loading
+    
+    #define FAST_OBJ_IMPLEMENTATION
+    #include "external/fast_obj.h"
 #endif
 
 #if SUPPORT_FILEFORMAT_GLTF

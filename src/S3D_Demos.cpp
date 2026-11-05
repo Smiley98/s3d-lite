@@ -467,3 +467,33 @@ private:
 
 	std::array<Planet, 9> planets;
 };
+
+// Barycentric coordinates
+class Demo13 : public Demo
+{
+public:
+	void Load(S3D_Renderer* renderer) final
+	{
+		S3D_LoadMeshSphere(&mesh);
+	}
+
+	void Unload(S3D_Renderer* renderer) final
+	{
+		S3D_UnloadMesh(&mesh);
+	}
+
+	void Update(S3D_Renderer* renderer) final
+	{
+		S3D_ClearColor(renderer, BLACK);
+
+		Matrix world = MatrixScale(5.0f, 5.0f, 5.0f) * MatrixRotateY(GetTime() * 100.0f * DEG2RAD);
+		Matrix view = MatrixLookAt(Vector3UnitZ * 10.0f, Vector3Zeros, Vector3UnitY);
+		Matrix proj = MatrixPerspective(75.0f * DEG2RAD, 1.0f, 0.01f, 100.0f);
+		Matrix mvp = world * view * proj;
+
+		S3D_DrawMeshWireframes(renderer, mesh, mvp, RED);
+	}
+
+private:
+	S3D_Mesh mesh;
+};

@@ -14,6 +14,7 @@ enum DemoType
 	DEMO_10_WIREFRAMES_INDEXED_PERSPECTIVE,
 	DEMO_11_WIREFRAMES_MESH,
 	DEMO_12_SOLAR_SYSTEM,
+	DEMO_13_BARYCENTRIC_COORDINATES,
 	DEMO_TYPE_COUNT
 };
 
@@ -38,7 +39,7 @@ int main()
 {
 	App app{};
 	AppInit(&app);
-
+	
 	while (!WindowShouldClose())
 	{
 		Demo* demo = app.demos[app.demo_index];
@@ -88,6 +89,7 @@ void AppInit(App* app)
 		demos[DEMO_10_WIREFRAMES_INDEXED_PERSPECTIVE] = new Demo10;
 		demos[DEMO_11_WIREFRAMES_MESH] = new Demo11;
 		demos[DEMO_12_SOLAR_SYSTEM] = new Demo12;
+		demos[DEMO_13_BARYCENTRIC_COORDINATES] = new Demo13;
 	}
 
 	app->demo_index = DEMO_TYPE_COUNT - 1;
@@ -162,7 +164,8 @@ const char* GetDemoNames()
 		"09: Wireframes Indexed Orthographic;"
 		"10: Wireframes Indexed Perspective;"
 		"11: Wireframes Mesh;"
-		"12: Solar System";
+		"12: Solar System;"
+		"13: Barycentric Coordinates";
 	
 	return demo_names;
 }

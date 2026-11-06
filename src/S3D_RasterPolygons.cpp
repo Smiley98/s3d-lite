@@ -50,7 +50,7 @@ void S3D_DrawMesh(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData 
 
 		S3D_Vertex& vertex = vertices[i];
 		vertex.position = position_local * uniform.mat_world;
-		vertex.normal = normal_local * uniform.mat_normal;
+		vertex.normal = Vector3Normalize(normal_local * uniform.mat_normal);
 		vertex.tcoord = tcoord_local;
 
 		vertex.ndc = MatrixPerspectiveDivide(position_local, uniform.mat_mvp);
@@ -122,7 +122,20 @@ void S3D_DrawMesh(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData 
 					if (low || high) continue;
 				}
 
-				Color color = ColorFromNormalized({ bc.x, bc.y, bc.z, 1.0f });
+				Vector3 p = v0.position * bc.x + v1.position * bc.y + v2.position * bc.z;
+				Vector3 n = v0.normal * bc.x + v1.normal * bc.y + v2.normal * bc.z;
+				Vector2 t = v0.tcoord * bc.x + v1.tcoord * bc.y + v2.tcoord * bc.z;
+
+				//Color color = ColorFromNormalized({ bc.x, bc.y, bc.z, 1.0f });
+				 
+				Color color = ColorFromNormalized({ t.x, t.y, 0.0f, 1.0f });
+
+				//p = Vector3Clamp(p, Vector3Zeros, Vector3Ones);
+				//Color color = ColorFromNormalized({ p.x, p.y, p.z, 1.0f });
+
+				//n = Vector3Clamp(n, Vector3Zeros, Vector3Ones);
+				//Color color = ColorFromNormalized({ n.x, n.y, n.z, 1.0f });
+
 				S3D_SetPixelColor(renderer->color_buffer, x, y, color);
 			}
 		}

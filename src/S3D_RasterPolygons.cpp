@@ -51,7 +51,8 @@ void S3D_DrawMesh(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData 
 		S3D_Vertex& vertex = vertices[i];
 		vertex.position = position_local * uniform.mat_world;
 		vertex.normal = Vector3Normalize(normal_local * uniform.mat_normal);
-		vertex.tcoord = tcoord_local;
+		vertex.tcoord = { tcoord_local.x, 1.0f - tcoord_local.y };
+		// OpenGL uses [0, 0] as bottom-left but image memory has [0, 0] as top-left
 
 		vertex.ndc = MatrixPerspectiveDivide(position_local, uniform.mat_mvp);
 		vertex.screen = S3D_NDCToScreen(renderer, vertex.ndc);
@@ -128,7 +129,7 @@ void S3D_DrawMesh(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData 
 
 				//Color color = ColorFromNormalized({ bc.x, bc.y, bc.z, 1.0f });
 				 
-				Color color = ColorFromNormalized({ t.x, t.y, 0.0f, 1.0f });
+				//Color color = ColorFromNormalized({ t.x, t.y, 0.0f, 1.0f });
 
 				//p = Vector3Clamp(p, Vector3Zeros, Vector3Ones);
 				//Color color = ColorFromNormalized({ p.x, p.y, p.z, 1.0f });
@@ -136,6 +137,7 @@ void S3D_DrawMesh(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData 
 				//n = Vector3Clamp(n, Vector3Zeros, Vector3Ones);
 				//Color color = ColorFromNormalized({ n.x, n.y, n.z, 1.0f });
 
+				Color color = S3D_SampleImage(uniform.image, t.x, t.y);
 				S3D_SetPixelColor(renderer->color_buffer, x, y, color);
 			}
 		}

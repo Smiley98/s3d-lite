@@ -475,20 +475,22 @@ public:
 	void Load(S3D_Renderer* renderer) final
 	{
 		//S3D_LoadMeshSphere(&mesh);
-		S3D_LoadMeshPlane(&mesh);
-		img_head = LoadImage("./assets/textures/head.png");
+		//S3D_LoadMeshPlane(&mesh);
+		S3D_LoadMeshObj(&mesh, "./assets/meshes/head.obj");
+		image = LoadImage("./assets/textures/head.png");
 	}
 
 	void Unload(S3D_Renderer* renderer) final
 	{
 		S3D_UnloadMesh(&mesh);
+		UnloadImage(image);
 	}
 
 	void Update(S3D_Renderer* renderer) final
 	{
 		S3D_ClearColor(renderer, BLACK);
 
-		Matrix world = MatrixScale(5.0f, 5.0f, 5.0f);// *MatrixRotateY(GetTime() * 100.0f * DEG2RAD);
+		Matrix world = MatrixScale(5.0f, 5.0f, 5.0f) * MatrixRotateY(GetTime() * 100.0f * DEG2RAD);
 		Matrix view = MatrixLookAt(Vector3UnitZ * 10.0f, Vector3Zeros, Vector3UnitY);
 		Matrix proj = MatrixPerspective(75.0f * DEG2RAD, 1.0f, 0.01f, 100.0f);
 		Matrix mvp = world * view * proj;
@@ -496,13 +498,13 @@ public:
 		uniform.mat_world = world;
 		uniform.mat_normal = MatrixTranspose(MatrixInvert(Matrix3x3(world)));
 		uniform.mat_mvp = mvp;
+		uniform.image = image;
 
 		S3D_DrawMesh(renderer, mesh, uniform);
 	}
 
 private:
+	Image image;
 	S3D_Mesh mesh;
 	S3D_UniformData uniform;
-
-	Image img_head;
 };

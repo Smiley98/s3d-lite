@@ -61,6 +61,14 @@ inline Vector3 MatrixPerspectiveDivide(Vector3 v, Matrix mvp)
 	return { vp.x, vp.y, vp.z };
 }
 
+inline Matrix Matrix3x3(Matrix m)
+{
+	// Bottom row will never be modified for any affine transformation.
+	// Much faster to zero the translation column then extract upper-left 3x3.
+	m.m12 = m.m13 = m.m14 = 0.0f;
+	return m;
+}
+
 inline Color ColorRandomRGB()
 {
 	Color color;

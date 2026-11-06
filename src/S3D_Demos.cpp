@@ -491,9 +491,14 @@ public:
 		Matrix proj = MatrixPerspective(75.0f * DEG2RAD, 1.0f, 0.01f, 100.0f);
 		Matrix mvp = world * view * proj;
 
+		uniform.mat_world = world;
+		uniform.mat_normal = MatrixTranspose(MatrixInvert(Matrix3x3(world)));
+		uniform.mat_mvp = mvp;
+
 		S3D_DrawMeshWireframes(renderer, mesh, mvp, RED);
 	}
 
 private:
 	S3D_Mesh mesh;
+	S3D_UniformData uniform;
 };

@@ -45,29 +45,29 @@ struct S3D_Vertex
 	Vector2 tcoord;
 
 	Vector3 ndc;
-	Vector3 screen;
+	Vector2i screen;
 };
 
-struct S3D_Face
-{
-	S3D_Vertex vertices[3];
-};
-
-// TODO -- Separate between vertex input and vertex output.
-// Form vector of faces from vertex input first, then evaluate vertex shader on array
-// (That way students can separate vertex sampling from the vertex shader)
-using S3D_VertexShader = void(*)(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData uniform, S3D_Vertex* vertex);
-
-void S3D_DrawMesh(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData uniform, S3D_VertexShader vertex_shader)
+void S3D_DrawMesh(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData uniform)
 {	
-	std::vector<S3D_Face> faces;
-	faces.resize(mesh.indices.size() / 3);
-
-	for (size_t i = 0; i < mesh.indices.size(); i += 3)
+	std::vector<S3D_Vertex> vertices;
+	vertices.resize(mesh.indices.size());
+	for (size_t i = 0; i < mesh.indices.size(); i++)
 	{
-		S3D_Face face{};
-		face.vertices[0].position = mesh.positions[mesh.indices[i + 0]];
-		face.vertices[1].position = mesh.positions[mesh.indices[i + 1]];
-		face.vertices[2].position = mesh.positions[mesh.indices[i + 2]];
+		Vector3 position_local = mesh.positions[mesh.indices[i]];
+		Vector3 normal_local = mesh.normals[mesh.indices[i]];
+		Vector2 tcoord_local = mesh.tcoords[mesh.indices[i]];
+
+		S3D_Vertex& vertex = vertices[i];
+		vertex.position = position_local * uniform.mat_world;
+		vertex.normal = normal_local * uniform.mat_normal;
+		vertex.tcoord = tcoord_local;
+
+		vertex.ndc = MatrixPerspectiveDivide(position_local, uniform.mat_mvp);
+		vertex.screen = S3D_NDCToScreen(renderer, vertex.ndc);
 	}
+
+	// 1. Don't bother with a vertex shader. Easiest to fetch indices and transform vertices in same scope.
+	// 2. Don't bother with faces. Just fetch vertices in groups of 3 when rasterizing.
+	// (Less copying, and simplest math. Takes a bit of thought to fetch in groups of 3, but helps convery "this is a triangle").
 }

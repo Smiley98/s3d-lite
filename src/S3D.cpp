@@ -61,9 +61,9 @@ struct S3D_Camera
 
 struct S3D_UniformData
 {
-	Matrix world;
-	Matrix normal;
-	Matrix mvp;
+	Matrix mat_world;
+	Matrix mat_normal;
+	Matrix mat_mvp;
 };
 
 #include "S3D_Math.cpp"

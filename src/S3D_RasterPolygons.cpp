@@ -123,7 +123,7 @@ void S3D_DrawMesh(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData 
 				}
 
 				Color color = ColorFromNormalized({ bc.x, bc.y, bc.z, 1.0f });
-				S3D_SetPixel(renderer, x, y, color);
+				S3D_SetPixelColor(renderer->color_buffer, x, y, color);
 			}
 		}
 	}

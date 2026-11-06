@@ -1,18 +1,48 @@
 
-inline void S3D_SetPixel(S3D_Renderer* renderer, int x, int y, Color color)
+inline Color S3D_GetPixelColor(Image image, int x, int y)
 {
-	Image& image = renderer->color_buffer;
+	Color* pixels = (Color*)image.data;
+	Color color = pixels[y * image.width + x];
+	return color;
+}
+
+inline float S3D_GetPixelDepth(Image image, int x, int y)
+{
+	float* pixels = (float*)image.data;
+	float depth = pixels[y * image.width + x];
+	return depth;
+}
+
+inline void S3D_SetPixelColor(Image image, int x, int y, Color color)
+{
 	Color* pixels = (Color*)image.data;
 	pixels[y * image.width + x] = color;
 }
 
+inline void S3D_SetPixelDepth(Image image, int x, int y, float depth)
+{
+	float* pixels = (float*)image.data;
+	pixels[y * image.width + x] = depth;
+}
+
 inline void S3D_ClearColor(S3D_Renderer* renderer, Color color)
 {
-	for (int y = 0; y < renderer->color_buffer.height; y++)
+	for (int x = 0; x < renderer->color_buffer.width; x++)
 	{
-		for (int x = 0; x < renderer->color_buffer.width; x++)
+		for (int y = 0; y < renderer->color_buffer.height; y++)
 		{
-			S3D_SetPixel(renderer, x, y, color);
+			S3D_SetPixelColor(renderer->color_buffer, x, y, color);
+		}
+	}
+}
+
+inline void S3D_ClearDepth(S3D_Renderer* renderer, float depth)
+{
+	for (int x = 0; x < renderer->color_buffer.width; x++)
+	{
+		for (int y = 0; y < renderer->color_buffer.height; y++)
+		{
+			S3D_SetPixelDepth(renderer->color_buffer, x, y, depth);
 		}
 	}
 }

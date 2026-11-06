@@ -21,7 +21,7 @@ public:
 				float u = x / (float)(renderer->width  - 1);
 				float v = y / (float)(renderer->height - 1);
 				Color color = ColorFromNormalized({ u, v, 0.0f, 1.0f });
-				S3D_SetPixel(renderer, x, y, color);
+				S3D_SetPixelColor(renderer->color_buffer, x, y, color);
 			}
 		}
 	}
@@ -40,7 +40,7 @@ public:
 				// ColorFromNormalized will overflow unless we clamp!
 				float d = fminf(Vector3Length(S3D_ScreenToNDC(renderer, { x, y })), 1.0f);
 				Color color = ColorFromNormalized({ d, d, d, 1.0f });
-				S3D_SetPixel(renderer, x, y, color);
+				S3D_SetPixelColor(renderer->color_buffer, x, y, color);
 			}
 		}
 	}
@@ -474,15 +474,9 @@ class Demo13 : public Demo
 public:
 	void Load(S3D_Renderer* renderer) final
 	{
-		S3D_LoadMeshSphere(&mesh);
-		//S3D_LoadMeshPlane(&mesh);
-
-		// [191, 191], [575, 191] [191, 575], [575, 575]
-		Vector2i screen0 = S3D_NDCToScreen(renderer, mesh.positions[0]);
-		Vector2i screen1 = S3D_NDCToScreen(renderer, mesh.positions[1]);
-		Vector2i screen2 = S3D_NDCToScreen(renderer, mesh.positions[2]);
-		Vector2i screen3 = S3D_NDCToScreen(renderer, mesh.positions[3]);
-		TraceLog(LOG_INFO, "lit");
+		//S3D_LoadMeshSphere(&mesh);
+		S3D_LoadMeshPlane(&mesh);
+		img_head = LoadImage("./assets/textures/head.png");
 	}
 
 	void Unload(S3D_Renderer* renderer) final
@@ -494,9 +488,9 @@ public:
 	{
 		S3D_ClearColor(renderer, BLACK);
 
-		Matrix world = MatrixIdentity();//MatrixScale(5.0f, 5.0f, 5.0f) * MatrixRotateY(GetTime() * 100.0f * DEG2RAD);
-		Matrix view = MatrixIdentity();//MatrixLookAt(Vector3UnitZ, Vector3Zeros, Vector3UnitY);
-		Matrix proj = MatrixIdentity();//MatrixPerspective(75.0f * DEG2RAD, 1.0f, 0.01f, 100.0f);
+		Matrix world = MatrixScale(5.0f, 5.0f, 5.0f);// *MatrixRotateY(GetTime() * 100.0f * DEG2RAD);
+		Matrix view = MatrixLookAt(Vector3UnitZ * 10.0f, Vector3Zeros, Vector3UnitY);
+		Matrix proj = MatrixPerspective(75.0f * DEG2RAD, 1.0f, 0.01f, 100.0f);
 		Matrix mvp = world * view * proj;
 
 		uniform.mat_world = world;
@@ -504,10 +498,11 @@ public:
 		uniform.mat_mvp = mvp;
 
 		S3D_DrawMesh(renderer, mesh, uniform);
-		//S3D_DrawMeshWireframes(renderer, mesh, mvp, RED);
 	}
 
 private:
 	S3D_Mesh mesh;
 	S3D_UniformData uniform;
+
+	Image img_head;
 };

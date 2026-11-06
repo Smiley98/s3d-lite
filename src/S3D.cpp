@@ -27,7 +27,7 @@ struct S3D_Renderer
 	int width;
 	int height;
 	Image color_buffer;
-	//Image depth_buffer;
+	Image depth_buffer;
 };
 
 struct S3D_Mesh
@@ -64,6 +64,8 @@ struct S3D_UniformData
 	Matrix mat_world;
 	Matrix mat_normal;
 	Matrix mat_mvp;
+
+	Image image;
 };
 
 struct S3D_Vertex

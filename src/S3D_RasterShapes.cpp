@@ -6,7 +6,7 @@ void S3D_DrawRectangle(S3D_Renderer* renderer, S3D_Rectangle rec, Color color)
 	{
 		for (int x = rec.min.x; x <= rec.max.x; x++)
 		{
-			S3D_SetPixel(renderer, x, y, color);
+			S3D_SetPixelColor(renderer->color_buffer, x, y, color);
 		}
 	}
 }
@@ -31,7 +31,7 @@ void S3D_DrawCircle(S3D_Renderer* renderer, int cx, int cy, int cr, Color color)
 	auto line = [&](int lx, int ly, int l)
 	{
 		for (int dx = -l; dx <= l; dx++)
-			S3D_SetPixel(renderer, lx + dx, ly, color);
+			S3D_SetPixelColor(renderer->color_buffer, lx + dx, ly, color);
 	};
 
 	while (y >= x)
@@ -64,14 +64,14 @@ void S3D_DrawCircleLines(S3D_Renderer* renderer, int cx, int cy, int cr, Color c
 
 	while (y >= x)
 	{
-		S3D_SetPixel(renderer, cx + x, cy + y, color);
-		S3D_SetPixel(renderer, cx - x, cy + y, color);
-		S3D_SetPixel(renderer, cx + x, cy - y, color);
-		S3D_SetPixel(renderer, cx - x, cy - y, color);
-		S3D_SetPixel(renderer, cx + y, cy + x, color);
-		S3D_SetPixel(renderer, cx - y, cy + x, color);
-		S3D_SetPixel(renderer, cx + y, cy - x, color);
-		S3D_SetPixel(renderer, cx - y, cy - x, color);
+		S3D_SetPixelColor(renderer->color_buffer, cx + x, cy + y, color);
+		S3D_SetPixelColor(renderer->color_buffer, cx - x, cy + y, color);
+		S3D_SetPixelColor(renderer->color_buffer, cx + x, cy - y, color);
+		S3D_SetPixelColor(renderer->color_buffer, cx - x, cy - y, color);
+		S3D_SetPixelColor(renderer->color_buffer, cx + y, cy + x, color);
+		S3D_SetPixelColor(renderer->color_buffer, cx - y, cy + x, color);
+		S3D_SetPixelColor(renderer->color_buffer, cx + y, cy - x, color);
+		S3D_SetPixelColor(renderer->color_buffer, cx - y, cy - x, color);
 
 		x++;
 		if (d > 0)

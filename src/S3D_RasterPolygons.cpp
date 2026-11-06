@@ -38,16 +38,6 @@ void S3D_DrawMeshWireframesColor(S3D_Renderer* renderer, const S3D_Mesh& mesh, M
 	}
 }
 
-struct S3D_Vertex
-{
-	Vector3 position;
-	Vector3 normal;
-	Vector2 tcoord;
-
-	Vector3 ndc;
-	Vector2i screen;
-};
-
 void S3D_DrawMesh(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData uniform)
 {	
 	std::vector<S3D_Vertex> vertices;
@@ -67,7 +57,74 @@ void S3D_DrawMesh(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData 
 		vertex.screen = S3D_NDCToScreen(renderer, vertex.ndc);
 	}
 
-	// 1. Don't bother with a vertex shader. Easiest to fetch indices and transform vertices in same scope.
-	// 2. Don't bother with faces. Just fetch vertices in groups of 3 when rasterizing.
-	// (Less copying, and simplest math. Takes a bit of thought to fetch in groups of 3, but helps convery "this is a triangle").
+	std::vector<S3D_Rectangle> aabbs;
+	aabbs.resize(vertices.size() / 3);
+
+	for (size_t i = 0; i < aabbs.size(); i++)
+	{
+		const Vector2i min = { 0, 0 };
+		const Vector2i max = { renderer->width - 1, renderer->height - 1 };
+
+		S3D_Rectangle& aabb = aabbs[i];
+		aabb.min = max;
+		aabb.max = min;
+
+		for (size_t j = 0; j < 3; j++)
+		{
+			const S3D_Vertex& vertex = vertices[i * 3 + j];
+			aabb.min = Vector2iMin(aabb.min, vertex.screen);
+			aabb.max = Vector2iMax(aabb.max, vertex.screen);
+		}
+
+		aabb.min = Vector2iMax(aabb.min, min);
+		aabb.max = Vector2iMin(aabb.max, max);
+	}
+
+	// Face-culling
+	for (size_t i = 0; i < vertices.size(); i += 3)
+	{
+		const S3D_Vertex& v0 = vertices[i + 0];
+		const S3D_Vertex& v1 = vertices[i + 1];
+		const S3D_Vertex& v2 = vertices[i + 2];
+	
+		Vector2 v01 = { v1.screen.x - v0.screen.x, v1.screen.y - v0.screen.y };
+		Vector2 v02 = { v2.screen.x - v0.screen.x, v2.screen.y - v0.screen.y };
+		float area = Vector2CrossProduct(v01, v02);
+		if (area <= EPSILON)
+		{
+			S3D_Rectangle& aabb = aabbs[i / 3];
+			aabb.min = { 1, 1 };
+			aabb.max = { 0, 0 };
+		}
+	}
+
+	for (size_t i = 0; i < vertices.size(); i += 3)
+	{
+		const S3D_Vertex& v0 = vertices[i + 0];
+		const S3D_Vertex& v1 = vertices[i + 1];
+		const S3D_Vertex& v2 = vertices[i + 2];
+		const S3D_Rectangle& aabb = aabbs[i / 3];
+
+		for (int x = aabb.min.x; x <= aabb.max.x; x++)
+		{
+			for (int y = aabb.min.y; y <= aabb.max.y; y++)
+			{
+				Vector3 bc = Vector3Zeros;
+				{
+					Vector3 p = { x, y, 0.0f };
+					Vector3 a = { v0.screen.x, v0.screen.y, 0.0f };
+					Vector3 b = { v1.screen.x, v1.screen.y, 0.0f };
+					Vector3 c = { v2.screen.x, v2.screen.y, 0.0f };
+					bc = Vector3Barycenter(p, a, b, c);
+
+					bool low = bc.x < 0.0f || bc.y < 0.0f || bc.z < 0.0f;
+					bool high = bc.x > 1.0f || bc.y > 1.0f || bc.z > 1.0f;
+					if (low || high) continue;
+				}
+
+				Color color = ColorFromNormalized({ bc.x, bc.y, bc.z, 1.0f });
+				S3D_SetPixel(renderer, x, y, color);
+			}
+		}
+	}
 }

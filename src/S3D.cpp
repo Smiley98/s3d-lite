@@ -66,6 +66,16 @@ struct S3D_UniformData
 	Matrix mat_mvp;
 };
 
+struct S3D_Vertex
+{
+	Vector3 position;
+	Vector3 normal;
+	Vector2 tcoord;
+
+	Vector3 ndc;
+	Vector2i screen;
+};
+
 #include "S3D_Math.cpp"
 #include "S3D_Mesh.cpp"
 #include "S3D_Camera.cpp"

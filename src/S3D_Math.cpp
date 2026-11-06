@@ -69,6 +69,22 @@ inline Matrix Matrix3x3(Matrix m)
 	return m;
 }
 
+inline Vector2i Vector2iMin(Vector2i v0, Vector2i v1)
+{
+	Vector2i v{};
+	v.x = v0.x < v1.x ? v0.x : v1.x;
+	v.y = v0.y < v1.y ? v0.y : v1.y;
+	return v;
+}
+
+inline Vector2i Vector2iMax(Vector2i v0, Vector2i v1)
+{
+	Vector2i v{};
+	v.x = v0.x > v1.x ? v0.x : v1.x;
+	v.y = v0.y > v1.y ? v0.y : v1.y;
+	return v;
+}
+
 inline Color ColorRandomRGB()
 {
 	Color color;

@@ -72,6 +72,8 @@ void AppInit(App* app)
 		renderer.height = GetScreenHeight();
 
 		renderer.color_buffer = GenImageColor(renderer.width, renderer.height, BLACK);
+		renderer.depth_buffer = GenImageColor(renderer.width, renderer.height, BLANK);
+		
 		app->framebuffer = LoadTextureFromImage(renderer.color_buffer);
 	}
 

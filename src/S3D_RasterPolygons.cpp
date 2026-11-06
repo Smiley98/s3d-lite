@@ -123,6 +123,12 @@ void S3D_DrawMesh(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData 
 					if (low || high) continue;
 				}
 
+				float depth = v0.ndc.z * bc.x + v1.ndc.z * bc.y + v2.ndc.z * bc.z;
+				if (depth > S3D_GetPixelDepth(renderer->depth_buffer, x, y))
+					continue;
+				else
+					S3D_SetPixelDepth(renderer->depth_buffer, x, y, depth);
+
 				Vector3 p = v0.position * bc.x + v1.position * bc.y + v2.position * bc.z;
 				Vector3 n = v0.normal * bc.x + v1.normal * bc.y + v2.normal * bc.z;
 				Vector2 t = v0.tcoord * bc.x + v1.tcoord * bc.y + v2.tcoord * bc.z;
@@ -138,6 +144,9 @@ void S3D_DrawMesh(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData 
 				//Color color = ColorFromNormalized({ n.x, n.y, n.z, 1.0f });
 
 				Color color = S3D_SampleImage(uniform.image, t.x, t.y);
+				//Color color = ColorFromNormalized({ depth, depth, depth, 1.0f });
+				// TODO -- make linear depth shader?
+
 				S3D_SetPixelColor(renderer->color_buffer, x, y, color);
 			}
 		}

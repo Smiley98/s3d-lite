@@ -66,6 +66,8 @@ struct S3D_UniformData
 	Matrix mat_mvp;
 
 	Image image;
+
+	void* userdata;
 };
 
 struct S3D_Vertex

@@ -38,11 +38,11 @@ inline void S3D_ClearColor(S3D_Renderer* renderer, Color color)
 
 inline void S3D_ClearDepth(S3D_Renderer* renderer, float depth)
 {
-	for (int x = 0; x < renderer->color_buffer.width; x++)
+	for (int x = 0; x < renderer->depth_buffer.width; x++)
 	{
-		for (int y = 0; y < renderer->color_buffer.height; y++)
+		for (int y = 0; y < renderer->depth_buffer.height; y++)
 		{
-			S3D_SetPixelDepth(renderer->color_buffer, x, y, depth);
+			S3D_SetPixelDepth(renderer->depth_buffer, x, y, depth);
 		}
 	}
 }

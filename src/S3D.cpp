@@ -61,13 +61,11 @@ struct S3D_Camera
 
 struct S3D_UniformData
 {
-	Matrix mat_world;
-	Matrix mat_normal;
-	Matrix mat_mvp;
+	Matrix world;
+	Matrix normal;
+	Matrix mvp;
 
 	Image image;
-
-	void* userdata;
 };
 
 struct S3D_Vertex
@@ -79,6 +77,17 @@ struct S3D_Vertex
 	Vector3 ndc;
 	Vector2i screen;
 };
+
+struct S3D_Fragment
+{
+	Vector3 p;  // Position (world)        
+	Vector3 n;  // Normal   (world)
+	Vector2 t;  // Tcoord   (local)
+	Vector3 bc; // Barycentric
+	float depth;
+};
+
+using S3D_FragmentShader = Vector3(*)(S3D_Fragment fragment, const S3D_UniformData& uniform);
 
 #include "S3D_Math.cpp"
 #include "S3D_Mesh.cpp"

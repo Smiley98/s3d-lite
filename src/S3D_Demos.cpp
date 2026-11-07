@@ -354,8 +354,6 @@ private:
 class Demo12 : public Demo
 {
 public:
-	void DrawPlanet(S3D_Renderer* renderer, S3D_Camera camera, Matrix world, Color color);
-
 	void Load(S3D_Renderer* renderer) final
 	{
 		// Sun
@@ -440,12 +438,12 @@ public:
 		Matrix proj = S3D_CameraProjMatrix(camera);
 		for (const Planet& planet : planets)
 		{
-			Matrix mat_scale = MatrixScale(planet.radius, planet.radius, planet.radius);
-			Matrix mat_rotation = MatrixRotateY(planet.speed_rotation * GetTime());
-			Matrix mat_orbit = MatrixRotateY(planet.speed_orbit * GetTime());
-			Matrix mat_translation = MatrixTranslate(planet.position.x, planet.position.y, planet.position.z);
+			Matrix scale = MatrixScale(planet.radius, planet.radius, planet.radius);
+			Matrix rotation = MatrixRotateY(planet.speed_rotation * GetTime());
+			Matrix orbit = MatrixRotateY(planet.speed_orbit * GetTime());
+			Matrix translation = MatrixTranslate(planet.position.x, planet.position.y, planet.position.z);
 
-			Matrix world = mat_scale * mat_rotation * mat_translation * mat_orbit;
+			Matrix world = scale * rotation * translation * orbit;
 			Matrix mvp = world * view * proj;
 			S3D_DrawMeshWireframes(renderer, mesh, mvp, planet.color);
 		}
@@ -472,6 +470,13 @@ private:
 class Demo13 : public Demo
 {
 public:
+
+	static Vector3 FS_Positions(S3D_Fragment fragment, const S3D_UniformData& uniform);
+	static Vector3 FS_Normals(S3D_Fragment fragment, const S3D_UniformData& uniform);
+	static Vector3 FS_Tcoords(S3D_Fragment fragment, const S3D_UniformData& uniform);
+	static Vector3 FS_Barycentric(S3D_Fragment fragment, const S3D_UniformData& uniform);
+	static Vector3 FS_Depth(S3D_Fragment fragment, const S3D_UniformData& uniform);
+
 	void Load(S3D_Renderer* renderer) final
 	{
 		//S3D_LoadMeshSphere(&mesh);
@@ -491,17 +496,22 @@ public:
 		S3D_ClearColor(renderer, BLACK);
 		S3D_ClearDepth(renderer, 1.0f);
 
+		static S3D_FragmentShader shaders[] = { FS_Positions, FS_Normals, FS_Tcoords, FS_Barycentric, FS_Depth };
+		static int shader_index = 0;
+		if (IsKeyPressed(KEY_TAB)) ++shader_index %= 5;
+
 		Matrix world = MatrixScale(5.0f, 5.0f, 5.0f) * MatrixRotateY(GetTime() * 100.0f * DEG2RAD);
 		Matrix view = MatrixLookAt(Vector3UnitZ * 10.0f, Vector3Zeros, Vector3UnitY);
 		Matrix proj = MatrixPerspective(75.0f * DEG2RAD, 1.0f, 0.01f, 100.0f);
 		Matrix mvp = world * view * proj;
 
-		uniform.mat_world = world;
-		uniform.mat_normal = MatrixTranspose(MatrixInvert(Matrix3x3(world)));
-		uniform.mat_mvp = mvp;
+		uniform.world = world;
+		uniform.normal = MatrixTranspose(MatrixInvert(Matrix3x3(world)));
+		uniform.mvp = mvp;
 		uniform.image = image;
 
-		S3D_DrawMesh(renderer, mesh, uniform);
+		S3D_FragmentShader fs = shaders[shader_index];
+		S3D_DrawMesh(renderer, mesh, uniform, fs);
 	}
 
 private:
@@ -509,3 +519,28 @@ private:
 	S3D_Mesh mesh;
 	S3D_UniformData uniform;
 };
+
+Vector3 Demo13::FS_Positions(S3D_Fragment f, const S3D_UniformData& uniform)
+{
+	return f.p;
+}
+
+Vector3 Demo13::FS_Normals(S3D_Fragment f, const S3D_UniformData& uniform)
+{
+	return f.n;
+}
+
+Vector3 Demo13::FS_Tcoords(S3D_Fragment f, const S3D_UniformData& uniform)
+{
+	return { f.t.x, f.t.y };
+}
+
+Vector3 Demo13::FS_Barycentric(S3D_Fragment f, const S3D_UniformData& uniform)
+{
+	return f.bc;
+}
+
+Vector3 Demo13::FS_Depth(S3D_Fragment f, const S3D_UniformData& uniform)
+{
+	return Vector3Ones * f.depth;
+}

@@ -39,6 +39,7 @@ void S3D_CameraLookAt(S3D_Camera* camera, Vector3 eye, Vector3 target, Vector3 u
 
 void S3D_CameraPerspective(S3D_Camera* camera, double fov_degrees, double aspect, double near, double far)
 {
+	camera->proj = CAMERA_PERSPECTIVE;
 	camera->near = near;
 	camera->far = far;
 	camera->persp.fov = fov_degrees;
@@ -47,6 +48,7 @@ void S3D_CameraPerspective(S3D_Camera* camera, double fov_degrees, double aspect
 
 void S3D_CameraOrtho(S3D_Camera* camera, double left, double right, double bottom, double top, double near, double far)
 {
+	camera->proj = CAMERA_ORTHOGRAPHIC;
 	camera->near = near;
 	camera->far = far;
 	camera->ortho.left = left;

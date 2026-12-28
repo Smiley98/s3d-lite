@@ -36,7 +36,7 @@ function download_library(dir, tag, url)
     if os.isdir(dir) then return end
 
     print("Downloading " .. dir)
-    os.execute("git clone --depth 1 --filter=blob:none --sparse --branch " .. tag .. " " .. url .. " " .. dir)
+    os.execute("git -c advice.detachedHead=false clone --depth 1 --filter=blob:none --sparse --branch " .. tag .. " " .. url .. " " .. dir)
     os.execute("git -C " .. dir .. " sparse-checkout set src")
 
     -- Remove git's own data, so the library is just a plain folder in our project

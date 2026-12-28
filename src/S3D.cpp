@@ -1,10 +1,13 @@
 #include <raylib.h>
 #include <rlgl.h>
 #include <raymath.h>
+#include <external/par_shapes.h>
+
+#define RAYGUI_IMPLEMENTATION
 #include <raygui.h>
 
-#include <external/par_shapes.h>
-#include <external/fast_obj.h>
+#define FAST_OBJ_IMPLEMENTATION
+#include <fast_obj.h>
 
 #include <array>
 #include <vector>

@@ -1,6 +1,7 @@
 # Build results
 /bin
 /obj
+/build/external
 
 # Visual Studio files (modify build/premake5.lua instead of changing VS project directly)!
 /*.vs

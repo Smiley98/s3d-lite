@@ -186,6 +186,10 @@ workspace (WORKSPACE_NAME)
     
         platform_defines()
 
+        filter { "configurations:Debug", "options:graphics=opengl43" }
+            defines { "RLGL_ENABLE_OPENGL_DEBUG_CONTEXT=1" }
+        filter {}
+
         location "../"
 
         language "C"

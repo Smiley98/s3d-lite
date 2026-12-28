@@ -107,8 +107,6 @@ workspace (WORKSPACE_NAME)
         location "../"
         targetdir "../bin/%{cfg.buildcfg}"
 
-        print(path.getabsolute("../src/main.cpp"))
-
         filter {"system:windows", "configurations:Release", "action:gmake*"}
             kind "WindowedApp"
             buildoptions { "-Wl,--subsystem,windows" }
@@ -138,7 +136,7 @@ workspace (WORKSPACE_NAME)
         
         files {"../src/**.c", "../src/**.cpp", "../src/**.h", "../src/**.hpp"}
 
-        filter { "files:../src/**.cpp or ../src/**.c", "files:not ../src/main.cpp" }
+        filter { "files:../src/**.cpp or ../src/**.c", "files:not ../src/main.cpp", "files:not ../src/libraries.cpp" }
             buildaction "None"
         filter {}
         
@@ -157,7 +155,6 @@ workspace (WORKSPACE_NAME)
 
         includedirs {RAYLIB_DIR .. "/src", RAYGUI_DIR .. "/src", FAST_OBJ_DIR }
 
-        flags { "ShadowedVariables"}
         platform_defines()
 
         filter "action:vs*"

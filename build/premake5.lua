@@ -1,18 +1,17 @@
 -- Export Compile Commands module for clangd support
 require "ecc/ecc"
 
+WORKSPACE_NAME = 's3d-lite'
+RL_VER = "6.2"
+RL_DIR = "external/raylib-" .. RL_VER
+
 newoption
 {
     trigger = "graphics",
     value = "OPENGL_VERSION",
     description = "version of OpenGL to build raylib against",
     allowed = {
-        { "opengl11", "OpenGL 1.1"},
-        { "opengl21", "OpenGL 2.1"},
-        { "opengl33", "OpenGL 3.3"},
         { "opengl43", "OpenGL 4.3"},
-        { "openges2", "OpenGL ES2"},
-        { "openges3", "OpenGL ES3"},
         { "software", "OpenGL 1.1 Software Render"}
     },
     default = "opengl43"
@@ -31,18 +30,6 @@ newoption
     default = "glfw"
 }
 
-newoption
-{
-    trigger = "wayland",
-    value = "WAYLAND",
-    description = "build for wayland",
-    allowed = {
-        { "off", "Off"},
-        { "on", "On"}
-    },
-    default = "off"
-}
-
 newaction {
     trigger = "clean",
     description = "Remove generated project files",
@@ -57,6 +44,12 @@ newaction {
     end
 }
 
+function is_folder_empty(path)
+    local files = os.matchfiles(path .. "/*")
+    local dirs = os.matchdirs(path .. "/*")
+    return #files == 0 and #dirs == 0
+end
+
 function download_progress(total, current)
     local ratio = current / total;
     ratio = math.min(math.max(ratio, 0), 1);
@@ -64,26 +57,50 @@ function download_progress(total, current)
     print("Download progress (" .. percent .. "%/100%)")
 end
 
-function check_raylib()
-    os.chdir("external")
-    if(os.isdir("raylib-master") == false) then
-        if(not os.isfile("raylib-master.zip")) then
-            print("Raylib not found, downloading from github")
-            local result_str, response_code = http.download("https://github.com/raysan5/raylib/archive/refs/heads/master.zip", "raylib-master.zip", {
-                progress = download_progress,
-                headers = { "From: Premake", "Referer: Premake" }
-            })
-        end
-        print("Unzipping to " ..  os.getcwd())
-        zip.extract("raylib-master.zip", os.getcwd())
-        os.remove("raylib-master.zip")
+function download_helper(library_name, library_version, github_user)
+    local lib_folder_name = library_name .. "-" .. library_version
+    local lib_file_name = library_name .. "-" .. library_version .. ".zip"
+
+    local has_raylib = os.isdir(lib_folder_name) and os.isfile(lib_file_name)
+    if has_raylib then
+        print(library_name .. "-" .. library_version .. " already exists, skipping download")
+        return
     end
-    os.chdir("../")
+
+    print(library_name .. "-" .. library_version .. " not found, downloading from github")
+            
+    local url = "https://github.com/" .. github_user .. "/" .. library_name .. "/archive/refs/tags/" .. library_version .. ".zip"
+    local http_options = {
+        progress = download_progress,
+        headers = { "From: Premake", "Referer: Premake" }
+    }
+
+    local result_str, response_code = http.download(url, lib_file_name, http_options)
+    if result_str == "OK" then
+        print("Successfully downloaded " .. library_name)
+        zip.extract(lib_file_name, os.getcwd())
+        os.remove(lib_file_name)
+    else
+        print("Failed to download" .. library_name .. " from " .. url)
+    end
+end
+
+function download_raygui()
+
 end
 
 function build_externals()
-     print("calling externals")
-     check_raylib()
+    if (os.isdir('build_files') == false) then
+        os.mkdir('build_files')
+    end
+
+    if (os.isdir('external') == false) then
+        os.mkdir('external')
+    end
+
+    os.chdir("./external")
+    download_helper("raylib", "6.2", "raysan5")
+    os.chdir("../")
 end
 
 function platform_defines()
@@ -99,59 +116,17 @@ function platform_defines()
     filter {"options:graphics=opengl43"}
         defines{"GRAPHICS_API_OPENGL_43"}
 
-    filter {"options:graphics=opengl33"}
-        defines{"GRAPHICS_API_OPENGL_33"}
-
-    filter {"options:graphics=opengl21"}
-        defines{"GRAPHICS_API_OPENGL_21"}
-
-    filter {"options:graphics=opengl11"}
-        defines{"GRAPHICS_API_OPENGL_11"}
-
-    filter {"options:graphics=openges3"}
-        defines{"GRAPHICS_API_OPENGL_ES3"}
-
-    filter {"options:graphics=openges2"}
-        defines{"GRAPHICS_API_OPENGL_ES2"}
-
     filter {"options:graphics=software"}
         defines{"GRAPHICS_API_OPENGL_SOFTWARE"}
-
-    filter {"system:macosx"}
-        disablewarnings {"deprecated-declarations"}
-
-    filter {"system:linux", "options:wayland=off"}
-        defines {"_GLFW_X11"}
-
-    filter {"system:linux", "options:wayland=on"}
-        defines {"_GLFW_WAYLAND"}
 
     filter {}
 end
 
--- if you don't want to download raylib, then set this to false, and set the raylib dir to where you want raylib to be pulled from, must be full sources.
-downloadRaylib = false
-raylib_dir = "external/raylib-6.2"
+build_externals()
 
-workspaceName = 's3d-lite'
---baseName = path.getbasename(path.getdirectory(os.getcwd()));
-
---if (baseName ~= 'raylib-quickstart') then
-    --workspaceName = baseName
---end
-
-if (os.isdir('build_files') == false) then
-    os.mkdir('build_files')
-end
-
-if (os.isdir('external') == false) then
-    os.mkdir('external')
-end
-
-workspace (workspaceName)
+workspace (WORKSPACE_NAME)
     location "../"
     configurations { "Debug", "Release"}
-    --platforms { "x64", "x86", "ARM64"}
     platforms { "x64"}
 
     defaultplatform ("x64")
@@ -170,20 +145,14 @@ workspace (workspaceName)
     filter { "platforms:x64" }
         architecture "x86_64"
 
-    --filter { "platforms:ARM64" }
-    --    architecture "ARM64"
-
     filter {}
 
     targetdir "bin/%{cfg.buildcfg}/"
 
-if (downloadRaylib) then
-    build_externals()
-    end
 
-    startproject(workspaceName)
+    startproject(WORKSPACE_NAME)
 
-    project (workspaceName)
+    project (WORKSPACE_NAME)
         kind "ConsoleApp"
         location "../"
         targetdir "../bin/%{cfg.buildcfg}"
@@ -206,7 +175,7 @@ if (downloadRaylib) then
         filter{}
 
         --["Header Files/*"] --> Physical folders are part of IDE filter ie Header Files/Math/Vector/vector3.h
-        --["Header Files"]   --> Physical folders are NOT part of IDe filter ie Header Files/vector3.h
+        --["Header Files"]   --> Physical folders are NOT part of IDE filter ie Header Files/vector3.h
         vpaths 
         {
             --["Header Files/*"] = { "../src/**.h",  "../src/**.hpp"},
@@ -236,7 +205,7 @@ if (downloadRaylib) then
         cdialect "C17"
         cppdialect "C++20"
 
-        includedirs {raylib_dir .. "/src" }
+        includedirs {RL_DIR .. "/src" }
 
         flags { "ShadowedVariables"}
         platform_defines()
@@ -259,9 +228,6 @@ if (downloadRaylib) then
         filter {"system:linux", "options:wayland=off"}
             links {"X11"}
 
-        filter {"system:linux", "options:wayland=on"}
-            links {"wayland-client", "wayland-cursor", "wayland-egl", "xkbcommon"}
-
         filter "system:macosx"
             links {"OpenGL.framework", "Cocoa.framework", "IOKit.framework", "CoreFoundation.framework", "CoreAudio.framework", "CoreVideo.framework", "AudioToolbox.framework"}
 
@@ -280,35 +246,7 @@ if (downloadRaylib) then
         
         cdialect "C17"
         cppdialect "C++20"
-
-
-        filter {"options:wayland=on"}
-            defines {"GLFW_LINUX_ENABLE_WAYLAND=TRUE" }
-
-        filter {"options:wayland=on", "system:linux"}
-            prebuildcommands {
-                "@echo Generating Wayland protocols...",
-                -- Core Wayland & Shell
-                "@wayland-scanner client-header ../" .. raylib_dir .. "/src/external/glfw/deps/wayland/wayland.xml ../" .. raylib_dir .. "/src/wayland-client-protocol.h",
-                "@wayland-scanner client-header ../" .. raylib_dir .. "/src/external/glfw/deps/wayland/xdg-shell.xml ../" .. raylib_dir .. "/src/xdg-shell-client-protocol.h",
-                "@wayland-scanner client-header ../" .. raylib_dir .. "/src/external/glfw/deps/wayland/xdg-decoration-unstable-v1.xml ../" .. raylib_dir .. "/src/xdg-decoration-unstable-v1-client-protocol.h",
-
-                -- Viewporter
-                "@wayland-scanner client-header ../" .. raylib_dir .. "/src/external/glfw/deps/wayland/viewporter.xml ../" .. raylib_dir .. "/src/viewporter-client-protocol.h",
-
-                -- Relative Pointer
-                "@wayland-scanner client-header ../" .. raylib_dir .. "/src/external/glfw/deps/wayland/relative-pointer-unstable-v1.xml ../" .. raylib_dir .. "/src/relative-pointer-unstable-v1-client-protocol.h",
-                -- Pointer Constraints
-                "@wayland-scanner client-header ../" .. raylib_dir .. "/src/external/glfw/deps/wayland/pointer-constraints-unstable-v1.xml ../" .. raylib_dir .. "/src/pointer-constraints-unstable-v1-client-protocol.h",
-
-                -- Fractional Scale
-                "@wayland-scanner client-header ../" .. raylib_dir .. "/src/external/glfw/deps/wayland/fractional-scale-v1.xml ../" .. raylib_dir .. "/src/fractional-scale-v1-client-protocol.h",
-
-                -- XDG Activation
-                "@wayland-scanner client-header ../" .. raylib_dir .. "/src/external/glfw/deps/wayland/xdg-activation-v1.xml ../" .. raylib_dir .. "/src/xdg-activation-v1-client-protocol.h",
-                -- Idle Inhibit
-                "@wayland-scanner client-header ../" .. raylib_dir .. "/src/external/glfw/deps/wayland/idle-inhibit-unstable-v1.xml ../" .. raylib_dir .. "/src/idle-inhibit-unstable-v1-client-protocol.h",
-            }
+        
         filter {}
 
         filter "action:vs*"
@@ -317,17 +255,17 @@ if (downloadRaylib) then
             buildoptions { "/Zc:__cplusplus" }
         filter{}
 
-        includedirs {raylib_dir .. "/src", raylib_dir .. "/src/external/glfw/include" }
+        includedirs {RL_DIR .. "/src", RL_DIR .. "/src/external/glfw/include" }
         vpaths
         {
-            ["Header Files"] = { raylib_dir .. "/src/**.h"},
-            ["Source Files/*"] = { raylib_dir .. "/src/**.c"},
+            ["Header Files"] = { RL_DIR .. "/src/**.h"},
+            ["Source Files/*"] = { RL_DIR .. "/src/**.c"},
         }
-        files {raylib_dir .. "/src/*.h", raylib_dir .. "/src/*.c"}
+        files {RL_DIR .. "/src/*.h", RL_DIR .. "/src/*.c"}
 
-        removefiles {raylib_dir .. "/src/rcore_*.c"}
+        removefiles {RL_DIR .. "/src/rcore_*.c"}
 
-        filter { "system:macosx", "files:" .. raylib_dir .. "/src/rglfw.c" }
+        filter { "system:macosx", "files:" .. RL_DIR .. "/src/rglfw.c" }
             compileas "Objective-C"
 
         filter{}
